@@ -31,4 +31,9 @@ class OrderItem extends Model
     {
         return $this->belongsTo(MenuItem::class);
     }
+
+    public function getItemDetails(): string
+    {
+        return $this->item_name . ' x ' . $this->quantity;
+    }
 }

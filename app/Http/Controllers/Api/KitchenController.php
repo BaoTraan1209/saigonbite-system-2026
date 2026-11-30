@@ -39,7 +39,15 @@ class KitchenController extends Controller
                 ]);
             }
 
-            $order->update(['status' => $status]);
+            if ($status === 'preparing') {
+                $order->startPreparation();
+            } elseif ($status == ='ready') {
+                $order->markReady();
+            } else {
+                $order-> status = $status;
+            }
+
+            $order->save();
             if ($status === 'ready') {
                 $order->delivery()->firstOrCreate([], [
                     'status' => 'waiting',

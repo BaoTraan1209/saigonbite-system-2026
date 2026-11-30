@@ -1,11 +1,10 @@
 <?php
 
 use App\Http\Controllers\AuthController;
+use App\Http\Controllers\DashboardController;
 use Illuminate\Support\Facades\Route;
 
-Route::get('/', fn () => auth()->check()
-    ? redirect()->route(auth()->user()->role === 'admin' ? 'admin.dashboard' : 'order.start')
-    : response()->view('login'))->name('home');
+Route::get('/', [DashboardController::class, 'index'])->name('dashboard');
 
 Route::get('/login', [AuthController::class, 'create'])->name('login');
 Route::post('/login', [AuthController::class, 'store'])->middleware('throttle:5,1')->name('login.store');
@@ -26,3 +25,15 @@ Route::middleware(['auth', 'role:admin'])->group(function () {
     Route::view('/admin/catalog/brands/{brand}/edit', 'admin.brands.form')->name('admin.brands.edit');
     Route::view('/admin/catalog/items', 'admin.items.index')->name('admin.items.index');
 });
+
+Route::view('/kitchen', 'kitchen.index')->name('kitchen.index');
+Route::get('/kitchen/{id}', fn ($id) => view('kitchen.details', ['orderId' => $id]))
+    ->whereNumber('id')->name('kitchen.details');
+Route::get('/kitchen/{id}/preparation', fn ($id) => view('kitchen.preparation', ['orderId' => $id]))
+    ->whereNumber('id')->name('kitchen.preparation');
+
+Route::view('/deliveries', 'deliveries.index')->name('deliveries.index');
+Route::get('/deliveries/{id}', fn ($id) => view('deliveries.details', ['deliveryId' => $id]))
+    ->whereNumber('id')->name('deliveries.details');
+Route::get('/deliveries/{id}/result', fn ($id) => view('deliveries.result', ['deliveryId' => $id]))
+    ->whereNumber('id')->name('deliveries.result');

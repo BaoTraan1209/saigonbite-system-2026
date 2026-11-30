@@ -27,11 +27,11 @@ class DeliveryController extends Controller
             'shipper_name' => 'sometimes|nullable|string|max:150',
             'shipper_phone' => 'sometimes|nullable|string|max:30',
             'cod_amount' => 'sometimes|nullable|numeric|min:0',
-            'cash_collected' => 'required_if:status,delivered|nullable|numeric|min:0',
+            'cash_collected' => 'sometimes|nullable|numeric|min:0',
             'failure_reason' => 'required_if:status,failed|nullable|string',
         ]);
 
-        $delivery = DB::transaction(function () use ($delivery, $data) {
+        $updated = DB::transaction(function () use ($delivery, $data) {
             $delivery = Delivery::whereKey($delivery->id)->lockForUpdate()->firstOrFail();
             $order = $delivery->order()->lockForUpdate()->firstOrFail();
             $allowed = [
@@ -39,46 +39,64 @@ class DeliveryController extends Controller
                 'assigned' => ['picked_up'],
                 'picked_up' => ['delivered', 'failed'],
             ];
+
             if (! in_array($data['status'], $allowed[$delivery->status] ?? [], true)) {
                 throw ValidationException::withMessages([
                     'status' => 'Invalid delivery status transition.',
                 ]);
             }
 
-            if ($data['status'] === 'delivered' && $order->payment_method === 'COD'
-                && (float) $data['cash_collected'] !== (float) $order->total_amount) {
-                throw ValidationException::withMessages([
-                    'cash_collected' => 'The collected COD amount must match the order total.',
-                ]);
-            }
-
-            $updates = array_intersect_key($data, array_flip([
-                'status', 'shipper_name', 'shipper_phone', 'cod_amount', 'cash_collected', 'failure_reason',
-            ]));
-            if ($data['status'] === 'picked_up') {
-                $updates['picked_up_at'] = now();
-            } elseif ($data['status'] === 'delivered') {
-                $updates['delivered_at'] = now();
-            }
-            $delivery->update($updates);
-
-            $orderStatus = match ($data['status']) {
-                'picked_up' => 'delivering',
-                'delivered' => 'completed',
-                'failed' => 'delivery_failed',
-                default => null,
-            };
-            if ($orderStatus !== null) {
-                $orderUpdates = ['status' => $orderStatus];
-                if ($data['status'] === 'delivered' && $order->payment_method === 'COD') {
-                    $orderUpdates['payment_status'] = 'paid';
+            $isCash = in_array(strtolower((string) $order->payment_method), ['cash', 'cod'], true);
+            if ($data['status'] === 'delivered' && $isCash) {
+                $payment = $order->payment;
+                $collected = $data['cash_collected'] ?? $data['cod_amount'] ?? null;
+                if ($payment && $collected === null) {
+                    throw ValidationException::withMessages([
+                        'cash_collected' => 'The collected COD amount is required.',
+                    ]);
                 }
-                $order->update($orderUpdates);
+                $expected = (float) ($payment?->amount ?? $order->total_amount);
+                if ($collected !== null && round((float) $collected, 2) !== round($expected, 2)) {
+                    throw ValidationException::withMessages([
+                        'cash_collected' => 'The collected COD amount must match the order total.',
+                    ]);
+                }
             }
+
+            $delivery->fill(array_intersect_key($data, array_flip([
+                'shipper_name', 'shipper_phone', 'cod_amount', 'cash_collected', 'failure_reason',
+            ])));
+
+            switch ($data['status']) {
+                case 'assigned':
+                    $delivery->status = 'assigned';
+                    break;
+                case 'picked_up':
+                    $delivery->confirmPickup();
+                    $order->update(['status' => 'delivering']);
+                    break;
+                case 'delivered':
+                    $delivery->markDelivered();
+                    $order->markDelivered();
+                    if ($isCash && $order->payment) {
+                        $order->payment->confirmCashCollection();
+                        $order->payment->save();
+                        $order->update(['payment_status' => 'paid']);
+                    }
+                    $order->save();
+                    break;
+                case 'failed':
+                    $delivery->reportFailure($data['failure_reason'] ?? '');
+                    $order->markDeliveryFailed();
+                    $order->save();
+                    break;
+            }
+
+            $delivery->save();
 
             return $delivery;
         });
 
-        return response()->json($delivery->refresh()->load('order'));
+        return response()->json($updated->refresh()->load('order'));
     }
 }

@@ -4,6 +4,7 @@ namespace App\Services;
 
 use App\Models\Hub;
 use App\Models\Order;
+use App\Models\Payment;
 use App\Repositories\Contracts\CatalogRepositoryInterface;
 use App\Repositories\Contracts\CustomerAddressRepositoryInterface;
 use App\Repositories\Contracts\HubRepositoryInterface;
@@ -64,6 +65,18 @@ class OrderService
             ]);
 
             $order->items()->createMany($summary['items']);
+
+            // Keep the payment ledger used by the delivery workflow in sync
+            // with the legacy customer checkout flow.
+            Payment::firstOrCreate(
+                ['order_id' => $order->id],
+                [
+                    'payment_method' => strtolower($order->payment_method) === 'cod' ? 'cash' : $order->payment_method,
+                    'payment_status' => 'pending',
+                    'amount' => $order->total_amount,
+                    'collected_amount' => 0,
+                ]
+            );
 
             return $order->load(['hub', 'customerAddress', 'items.menuItem', 'delivery']);
         });

@@ -1,0 +1,271 @@
+
+/* =================================
+   DELIVERY MANAGEMENT - UC10
+================================= */
+
+.delivery-stats {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 20px;
+    max-width: 650px;
+    margin-bottom: 30px;
+}
+
+#search-delivery {
+    padding: 12px 15px;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    outline: none;
+}
+
+.status-waiting {
+    background: #E6F3E8;
+    color: #438565;
+}
+
+.status-assigned {
+    background: #FFF4D6;
+    color: #A78022;
+}
+
+.status-picked_up {
+    background: #FCE9DF;
+    color: #C95B2A;
+}
+
+.status-delivered {
+    background: #E6F3E8;
+    color: #438565;
+}
+
+.status-failed {
+    background: #FDE8E8;
+    color: #B91C1C;
+}
+
+#delivery-count {
+    margin-top: 20px;
+}
+
+@media (max-width: 500px) {
+
+    .delivery-stats {
+        grid-template-columns: 1fr;
+    }
+
+}
+
+/* =================================
+   DELIVERY DETAILS - UC10
+================================= */
+
+.form-group {
+    margin-top: 20px;
+    margin-bottom: 16px;
+}
+
+.form-group label {
+    display: block;
+    font-size: 13px;
+    font-weight: 600;
+    margin-bottom: 8px;
+    color: var(--dark-green);
+}
+
+.form-group input {
+    width: 100%;
+    padding: 12px 14px;
+    border: 1px solid var(--border);
+    border-radius: 7px;
+    background: white;
+    font-size: 14px;
+    color: var(--dark-green);
+    outline: none;
+}
+
+.form-group input:focus {
+    border-color: var(--primary);
+}
+
+.form-group input:disabled {
+    background: #F3F4F6;
+    color: var(--gray);
+}
+
+#confirm-pickup {
+    margin-top: 12px;
+}
+
+#delivery-details-page .info-row strong {
+    max-width: 65%;
+    overflow-wrap: anywhere;
+}
+
+.order-table td:first-child,
+.order-table td:nth-child(2) {
+    white-space: nowrap;
+}
+
+/* =================================
+   DELIVERY RESULT - UC10
+================================= */
+
+.delivery-result-page {
+    width: 100%;
+}
+
+.result-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 20px;
+    margin-top: 28px;
+}
+
+.result-card {
+    background: #FFFFFF;
+    border: 1px solid #E7E4DE;
+    border-radius: 12px;
+    padding: 24px;
+    min-height: 340px;
+}
+
+.result-heading {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 12px;
+}
+
+.result-heading h2 {
+    margin: 0;
+    font-size: 20px;
+    color: #438565;
+}
+
+.result-card:nth-child(2) .result-heading h2 {
+    color: #D94B42;
+}
+
+.result-card h3 {
+    font-size: 14px;
+    margin: 14px 0;
+    color: #263D34;
+}
+
+.result-card hr {
+    border: 0;
+    border-top: 1px solid #EAE7E2;
+    margin: 16px 0;
+}
+
+.result-badge {
+    border-radius: 30px;
+    padding: 5px 12px;
+    font-size: 11px;
+    font-weight: 700;
+}
+
+.success-badge {
+    background: #E5F3E9;
+    color: #438565;
+}
+
+.failed-badge {
+    background: #FCE9E7;
+    color: #D94B42;
+}
+
+.result-info {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 12px;
+    margin: 16px 0;
+    font-size: 13px;
+}
+
+.result-info strong {
+    color: #263D34;
+    text-align: right;
+}
+
+.result-form-group {
+    margin: 12px 0;
+}
+
+.result-form-group label {
+    display: block;
+    font-size: 12px;
+    font-weight: 600;
+    margin-bottom: 8px;
+    color: #52675D;
+}
+
+.result-form-group input {
+    width: 100%;
+    padding: 11px 12px;
+    border: 1px solid #E7E4DE;
+    border-radius: 7px;
+    font-size: 13px;
+    box-sizing: border-box;
+}
+
+.result-form-group input:focus {
+    outline: none;
+    border-color: #EF542C;
+}
+
+.result-button {
+    display: block;
+    width: 100%;
+    padding: 12px;
+    margin-top: 10px;
+    border-radius: 7px;
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+}
+
+.secondary-button {
+    color: #EF542C;
+    background: white;
+    border: 1px solid #EF542C;
+}
+
+.success-button,
+.failure-button {
+    color: white;
+    background: #EF542C;
+    border: 1px solid #EF542C;
+}
+
+.result-button:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+}
+
+.small-text {
+    font-size: 11px;
+    line-height: 1.6;
+}
+
+.message-success {
+    color: #438565;
+    margin-top: 16px;
+}
+
+.message-error {
+    color: #D94B42;
+    margin-top: 16px;
+}
+
+@media (max-width: 768px) {
+    .result-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .result-card {
+        padding: 18px;
+    }
+}
+
