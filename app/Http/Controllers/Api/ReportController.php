@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Api;
 
 use App\Http\Controllers\Controller;
+use App\Http\Requests\ReportFilterRequest;
 use App\Services\ReportService;
 
 class ReportController extends Controller
@@ -12,10 +13,10 @@ class ReportController extends Controller
     ) {}
 
     // UC16
-    public function summary()
+    public function summary(ReportFilterRequest $request)
     {
         return response()->json(
-            $this->service->getSummary()
+            $this->service->getSummary($request->validated())
         );
     }
 }

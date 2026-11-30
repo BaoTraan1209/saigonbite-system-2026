@@ -26,7 +26,7 @@ Starter implementation for the six selected use cases:
 9. Open http://127.0.0.1:8000 and sign in.
 
 ## Login accounts
-The default local accounts are `admin / 123456` and `customer / 123456`. The admin role manages UC14 brands and menu items; the customer role uses UC3 ordering. Passwords are stored as hashes. To create or reset these accounts without re-seeding restaurant data, run `php artisan db:seed --class=DefaultAccountsSeeder`.
+The default local accounts use password `123456`: `admin`, `customer`, `manager`, `kitchen`, and `delivery`. Admin manages hubs and the catalog; customers place orders; kitchen staff process UC8; delivery staff complete UC10; managers and admins view UC16 reports. Passwords are stored as hashes. To create or reset these accounts without re-seeding restaurant data, run `php artisan db:seed --class=DefaultAccountsSeeder`.
 
 ## API endpoints
 - GET/POST `/api/hubs`; GET/PUT `/api/hubs/{hub}`; PATCH `/api/hubs/{hub}/status`; PUT `/api/hubs/{hub}/brands`
@@ -54,7 +54,7 @@ Orders accept COD only and require a UUID `idempotency_key`, a Hub, Brand, deliv
 - Voucher management is external to UC3/UC14 (Assumption A-13). Voucher codes are never silently accepted: requests containing a voucher return a validation error until an external read-only voucher provider is integrated. The app has no voucher CRUD/table.
 - The restaurant names, branches, and menu prices are a public-data snapshot and can change. The app stores orders locally; it does not send them to restaurant POS systems or synchronize live stock, branch availability, or capacity. Confirm current prices and obtain restaurant integration approval before accepting real customer orders.
 - Hub capacity is an internal SaigonBite queue setting, initially 20 per branch, not a capacity figure published by the restaurant.
-- Login and role checks currently cover only the admin (UC14) and customer (UC3) flows; other staff roles are outside this login scope.
+- Login and role checks cover admin, customer, manager, kitchen, and delivery workspaces. Customer orders flow through kitchen preparation and delivery, with Hub workload and reports updated from the same order data.
 - Default credentials are for local development and should be changed before deployment.
 - Confirm all status transitions and report definitions against the final approved use case descriptions.
 - This is a learning-project scaffold, not production-ready software.

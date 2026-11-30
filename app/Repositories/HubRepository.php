@@ -3,13 +3,16 @@
 namespace App\Repositories;
 
 use App\Models\Hub;
-use App\Models\Brand;
+use App\Models\MenuItem;
+use App\Repositories\Contracts\HubRepositoryInterface;
+use Illuminate\Support\Facades\DB;
 
-class HubRepository
+class HubRepository implements HubRepositoryInterface
 {
-    public function all()
+    public function all(bool $availableOnly = false)
     {
         return Hub::withCount('orders')
+            ->when($availableOnly, fn ($query) => $query->where('status', 'active'))
             ->latest()
             ->get();
     }
@@ -71,9 +74,32 @@ class HubRepository
     }
 
     // Kiểm tra hệ thống có Brand đang hoạt động
-    public function hasActiveBrand(): bool
+    public function hasActiveBrand(Hub $hub): bool
     {
-        return Brand::active()->exists();
+        return $hub->brands()->where('brands.status', 'active')->exists();
+    }
+
+    public function syncBrands(Hub $hub, array $brandIds): Hub
+    {
+        return DB::transaction(function () use ($hub, $brandIds): Hub {
+            $hub->brands()->sync($brandIds);
+            $menuItemIds = MenuItem::whereIn('brand_id', $brandIds)->pluck('id')->all();
+
+            $pivot = MenuItem::whereIn('id', $menuItemIds)->get(['id', 'is_available'])
+                ->mapWithKeys(fn (MenuItem $item) => [
+                    $item->id => ['is_available' => (bool) $item->is_available],
+                ])->all();
+
+            if ($menuItemIds === []) {
+                DB::table('hub_menu_items')->where('hub_id', $hub->id)->delete();
+            } else {
+                DB::table('hub_menu_items')->where('hub_id', $hub->id)
+                    ->whereNotIn('menu_item_id', $menuItemIds)->delete();
+                $hub->menuItems()->syncWithoutDetaching($pivot);
+            }
+
+            return $hub->refresh()->load('brands');
+        });
     }
 
     // Kiểm tra Hub có đơn hàng đang xử lý
@@ -90,6 +116,33 @@ class HubRepository
         return $this->update($hub, [
             'status' => $status
         ]);
+    }
+
+    public function lockForUpdate(int $hubId): Hub
+    {
+        return Hub::whereKey($hubId)->lockForUpdate()->firstOrFail();
+    }
+
+    public function lockForOrder(int $hubId): Hub
+    {
+        return Hub::whereKey($hubId)->lockForUpdate()->firstOrFail();
+    }
+
+    public function currentLoadForOrder(int $hubId): int
+    {
+        return DB::table('orders')->where('hub_id', $hubId)
+            ->whereIn('status', ['submitted', 'accepted', 'preparing', 'ready', 'delivering'])
+            ->lockForUpdate()->get(['id'])->count();
+    }
+
+    public function initializeMenuAvailability(Hub $hub, array $brandIds): void
+    {
+        $pivot = MenuItem::whereIn('brand_id', $brandIds)->get(['id', 'is_available'])
+            ->mapWithKeys(fn (MenuItem $item) => [$item->id => ['is_available' => (bool) $item->is_available]])
+            ->all();
+        if ($pivot !== []) {
+            $hub->menuItems()->syncWithoutDetaching($pivot);
+        }
     }
 
     //  UC16

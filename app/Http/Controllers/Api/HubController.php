@@ -6,6 +6,7 @@ use App\Http\Controllers\Controller;
 use App\Models\Hub;
 use App\Services\HubService;
 use App\Http\Requests\ManagementRequest;
+use Illuminate\Http\Request;
 
 class HubController extends Controller
 {
@@ -15,19 +16,20 @@ class HubController extends Controller
 
     //UC13
     //Danh sách Hub
-    public function index()
+    public function index(Request $request)
     {
         return response()->json(
-            $this->service->getAll()
+            $this->service->getAll($request->user()?->role === 'customer' || $request->boolean('available'))
         );
     }
 
     //Xem chi tiết Hub
-    public function show(Hub $hub)
+    public function show(Request $request, Hub $hub)
     {
-        return response()->json(
-            $this->service->getDetail($hub)
-        );
+        $hub = $this->service->getDetail($hub);
+        abort_if($request->user()?->role === 'customer' && ! $hub->accepting_orders, 404);
+
+        return response()->json($hub);
     }
 
     //Tạo Hub mới
@@ -35,7 +37,8 @@ class HubController extends Controller
     {
         return response()->json(
             $this->service->create(
-                $request->validated()
+                $request->validated(),
+                $request->user()
             ),
             201
         );
@@ -49,7 +52,8 @@ class HubController extends Controller
         return response()->json(
             $this->service->update(
                 $hub,
-                $request->validated()
+                $request->validated(),
+                $request->user()
             )
         );
     }
@@ -61,8 +65,16 @@ class HubController extends Controller
         return response()->json(
             $this->service->changeStatus(
                 $hub,
-                $request->validated()['status']
+                $request->validated()['status'],
+                $request->user()
             )
+        );
+    }
+
+    public function syncBrands(ManagementRequest $request, Hub $hub)
+    {
+        return response()->json(
+            $this->service->syncBrands($hub, $request->validated()['brand_ids'], $request->user())
         );
     }
 }

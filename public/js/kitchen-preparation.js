@@ -4,6 +4,7 @@ const page = document.getElementById(
 );
 
 const orderId = Number(page.dataset.orderId);
+const csrfToken = document.querySelector('meta[name="csrf-token"]')?.content;
 
 const readyButton = document.getElementById(
     'mark-ready'
@@ -229,7 +230,8 @@ async function markReady() {
 
                 headers: {
                     'Content-Type': 'application/json',
-                    'Accept': 'application/json'
+                    'Accept': 'application/json',
+                    ...(csrfToken ? { 'X-CSRF-TOKEN': csrfToken } : {})
                 },
 
                 body: JSON.stringify({

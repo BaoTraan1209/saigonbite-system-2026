@@ -12,19 +12,21 @@ class ReportService
 
     // UC16
     // Báo cáo tổng quan
-    public function getSummary(): array
+    public function getSummary(array $filters = []): array
     {
+        $from = $filters['from'] ?? null;
+        $to = $filters['to'] ?? null;
         return [
-            'sales' => $this->reports->getTotalSales(),
+            'sales' => $this->reports->getTotalSales($from, $to),
 
             'orders_by_status' =>
-                $this->reports->getOrdersByStatus(),
+                $this->reports->getOrdersByStatus($from, $to),
 
             'hub_workload' =>
                 $this->getHubWorkload(),
 
             'delivery_performance' =>
-                $this->reports->getDeliveryPerformance()
+                $this->reports->getDeliveryPerformance($from, $to)
         ];
     }
 

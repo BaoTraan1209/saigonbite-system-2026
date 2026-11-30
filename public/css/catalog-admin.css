@@ -91,3 +91,22 @@
   .items-layout:not(.form-closed) .item-table-card{grid-row:1}
   .items-layout:not(.form-closed) .item-editor-card{grid-row:2}
 }
+/* Shared operations workspace */
+.operations-workspace{display:grid;gap:18px}
+.operations-heading{display:flex;justify-content:space-between;align-items:flex-end;gap:18px;padding:5px 0 2px}
+.operations-heading h1{margin:5px 0 7px;color:var(--uc-green);font-size:27px;font-weight:800;letter-spacing:-.5px}
+.operations-heading p{margin:0;color:#777d78;font-size:11px}
+.operations-stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}
+.operations-stats article{display:grid;gap:7px;padding:15px 17px;border:1px solid var(--uc-border);border-radius:10px;background:#fff}
+.operations-stats span{color:#777d78;font-size:10px;font-weight:600}
+.operations-stats strong{color:var(--uc-green);font-size:24px;line-height:1}
+.operations-tabs{display:flex;gap:6px;overflow-x:auto;padding:5px;border:1px solid var(--uc-border);border-radius:10px;background:#fff}
+.operations-tabs button{flex:none;padding:8px 13px;border:0;border-radius:7px;background:transparent;color:#5f6861;font:inherit;font-size:10px;font-weight:700;cursor:pointer}
+.operations-tabs button:hover,.operations-tabs button.active{background:var(--uc-orange-soft);color:var(--uc-orange)}
+.operations-panel{min-height:250px;padding:18px;border:1px solid var(--uc-border);border-radius:11px;background:#fff;overflow:hidden}
+.operations-empty{display:grid;min-height:210px;align-content:center;justify-items:center;text-align:center}
+.operations-empty h2{margin:0 0 6px;color:var(--uc-green);font-size:18px}
+.operations-empty p{margin:0;color:#7c837e;font-size:11px}
+.operations-panel .hub-management,.operations-panel .report-management{min-width:0}
+@media(max-width:700px){.operations-heading{align-items:flex-start}.operations-heading h1{font-size:23px}.operations-stats{grid-template-columns:repeat(2,minmax(0,1fr))}.operations-panel{padding:13px}}
+@media(max-width:420px){.operations-heading{flex-direction:column}.operations-heading .button{align-self:flex-start}.operations-stats article{padding:12px}.operations-stats strong{font-size:20px}}

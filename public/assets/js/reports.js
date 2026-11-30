@@ -131,8 +131,16 @@ window.loadReports = async function () {
         try {
 
             find('#report-message').textContent = '';
-
-            const data = await api('/reports/summary');
+            const from = find('#report-from').value;
+            const to = find('#report-to').value;
+            if (from && to && from > to) {
+                throw new Error('The start date must be on or before the end date.');
+            }
+            const params = new URLSearchParams();
+            if (from) params.set('from', from);
+            if (to) params.set('to', to);
+            const query = params.toString();
+            const data = await api('/reports/summary' + (query ? `?${query}` : ''));
 
             const orders = data.orders_by_status || [];
             const hubs = data.hub_workload || [];

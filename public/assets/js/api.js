@@ -3,6 +3,7 @@ const API_BASE = '/api';
 export async function request(path, options = {}) {
   const response = await fetch(`${API_BASE}${path}`, {
     ...options,
+    cache: 'no-store',
     headers: {
       Accept: 'application/json',
       ...(document.querySelector('meta[name="csrf-token"]')?.content ? { 'X-CSRF-TOKEN': document.querySelector('meta[name="csrf-token"]').content } : {}),
@@ -15,7 +16,9 @@ export async function request(path, options = {}) {
   try { body = text ? JSON.parse(text) : null; } catch { body = text; }
   if (!response.ok) {
     const errors = body?.errors ? Object.values(body.errors).flat().join('\n') : '';
-    throw new Error(body?.message || errors || `Request failed (${response.status})`);
+    const error = new Error(body?.message || errors || `Request failed (${response.status})`);
+    error.status = response.status;
+    throw error;
   }
   return body?.success === true && Object.hasOwn(body, 'data') ? body.data : body;
 }

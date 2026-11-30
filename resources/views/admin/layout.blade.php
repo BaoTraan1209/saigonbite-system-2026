@@ -10,12 +10,24 @@
   <link href="{{ asset('css/catalog-admin.css') }}" rel="stylesheet">
   <link href="{{ asset('css/account-corner.css') }}" rel="stylesheet">
   @stack('styles')
+  <link href="{{ asset('css/system-ui.css') }}?v=20261130-1" rel="stylesheet">
 </head>
 <body class="admin-body">
   <header class="admin-header">
-    <a class="admin-logo" href="{{ route('admin.dashboard') }}"><span>Saigon</span><b>Bite</b></a>
+    <a class="admin-logo" href="{{ auth()->user()->role === 'admin' ? route('admin.operations') : route('manager.dashboard') }}"><span>Saigon</span><b>Bite</b></a>
     <nav class="admin-nav" aria-label="Main navigation">
-      <a class="{{ request()->routeIs('admin.*') ? 'active' : '' }}" href="{{ route('admin.brands.index') }}">Brand &amp; Menu</a>
+      @if(auth()->user()->role === 'admin')
+        <a class="{{ request()->routeIs('admin.operations') && !request()->query('panel') ? 'active' : '' }}" href="{{ route('admin.operations') }}">Overview</a>
+        <a class="{{ request()->routeIs('admin.operations') && request()->query('panel') === 'hubs' ? 'active' : '' }}" href="{{ route('admin.operations', ['panel' => 'hubs']) }}">Hubs</a>
+        <a class="{{ request()->routeIs('admin.brands*') || request()->routeIs('admin.dashboard') ? 'active' : '' }}" href="{{ route('admin.brands.index') }}">Brands</a>
+        <a class="{{ request()->routeIs('admin.items.*') ? 'active' : '' }}" href="{{ route('admin.items.index') }}">Menu items</a>
+        <a class="{{ request()->routeIs('admin.operations') && request()->query('panel') === 'orders' ? 'active' : '' }}" href="{{ route('admin.operations', ['panel' => 'orders']) }}">Orders</a>
+        <a class="{{ request()->routeIs('admin.operations') && request()->query('panel') === 'kitchen' ? 'active' : '' }}" href="{{ route('admin.operations', ['panel' => 'kitchen']) }}">Kitchen</a>
+        <a class="{{ request()->routeIs('admin.operations') && request()->query('panel') === 'deliveries' ? 'active' : '' }}" href="{{ route('admin.operations', ['panel' => 'deliveries']) }}">Deliveries</a>
+        <a class="{{ request()->routeIs('admin.operations') && request()->query('panel') === 'reports' ? 'active' : '' }}" href="{{ route('admin.operations', ['panel' => 'reports']) }}">Reports</a>
+      @else
+        <a class="{{ request()->routeIs('manager.dashboard') ? 'active' : '' }}" href="{{ route('manager.dashboard') }}">Reports</a>
+      @endif
     </nav>
     @include('partials.account-corner')
   </header>

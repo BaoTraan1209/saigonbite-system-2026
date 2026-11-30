@@ -4,7 +4,20 @@ use App\Http\Controllers\AuthController;
 use App\Http\Controllers\DashboardController;
 use Illuminate\Support\Facades\Route;
 
-Route::get('/', [DashboardController::class, 'index'])->name('dashboard');
+Route::get('/', function () {
+    if (! auth()->check()) {
+        return redirect()->route('login');
+    }
+
+    return match (auth()->user()->role) {
+        'admin' => redirect()->route('admin.operations'),
+        'customer' => redirect()->route('order.start'),
+        'manager' => redirect()->route('manager.dashboard'),
+        'kitchen' => redirect()->route('kitchen.index'),
+        'delivery' => redirect()->route('deliveries.index'),
+        default => abort(403),
+    };
+})->name('dashboard');
 
 Route::get('/login', [AuthController::class, 'create'])->name('login');
 Route::post('/login', [AuthController::class, 'store'])->middleware('throttle:5,1')->name('login.store');
@@ -26,14 +39,26 @@ Route::middleware(['auth', 'role:admin'])->group(function () {
     Route::view('/admin/catalog/items', 'admin.items.index')->name('admin.items.index');
 });
 
-Route::view('/kitchen', 'kitchen.index')->name('kitchen.index');
-Route::get('/kitchen/{id}', fn ($id) => view('kitchen.details', ['orderId' => $id]))
-    ->whereNumber('id')->name('kitchen.details');
-Route::get('/kitchen/{id}/preparation', fn ($id) => view('kitchen.preparation', ['orderId' => $id]))
-    ->whereNumber('id')->name('kitchen.preparation');
+Route::middleware(['auth', 'role:manager'])->group(function () {
+    Route::get('/manager', [DashboardController::class, 'index'])->name('manager.dashboard');
+});
 
-Route::view('/deliveries', 'deliveries.index')->name('deliveries.index');
-Route::get('/deliveries/{id}', fn ($id) => view('deliveries.details', ['deliveryId' => $id]))
-    ->whereNumber('id')->name('deliveries.details');
-Route::get('/deliveries/{id}/result', fn ($id) => view('deliveries.result', ['deliveryId' => $id]))
-    ->whereNumber('id')->name('deliveries.result');
+Route::middleware(['auth', 'role:admin'])->group(function () {
+    Route::get('/admin/operations', [DashboardController::class, 'index'])->name('admin.operations');
+});
+
+Route::middleware(['auth', 'role:admin,kitchen'])->group(function () {
+    Route::view('/kitchen', 'kitchen.index')->name('kitchen.index');
+    Route::get('/kitchen/{id}', fn ($id) => view('kitchen.details', ['orderId' => $id]))
+        ->whereNumber('id')->name('kitchen.details');
+    Route::get('/kitchen/{id}/preparation', fn ($id) => view('kitchen.preparation', ['orderId' => $id]))
+        ->whereNumber('id')->name('kitchen.preparation');
+});
+
+Route::middleware(['auth', 'role:admin,delivery'])->group(function () {
+    Route::view('/deliveries', 'deliveries.index')->name('deliveries.index');
+    Route::get('/deliveries/{id}', fn ($id) => view('deliveries.details', ['deliveryId' => $id]))
+        ->whereNumber('id')->name('deliveries.details');
+    Route::get('/deliveries/{id}/result', fn ($id) => view('deliveries.result', ['deliveryId' => $id]))
+        ->whereNumber('id')->name('deliveries.result');
+});

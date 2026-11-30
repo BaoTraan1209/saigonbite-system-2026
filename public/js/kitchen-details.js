@@ -4,6 +4,7 @@ const page = document.getElementById(
 );
 
 const orderId = Number(page.dataset.orderId);
+const csrfToken = document.querySelector('meta[name="csrf-token"]')?.content;
 
 const startButton = document.getElementById(
     'start-preparation'
@@ -215,7 +216,8 @@ async function startPreparation() {
 
                 headers: {
                     'Content-Type': 'application/json',
-                    'Accept': 'application/json'
+                    'Accept': 'application/json',
+                    ...(csrfToken ? { 'X-CSRF-TOKEN': csrfToken } : {})
                 },
 
                 body: JSON.stringify({

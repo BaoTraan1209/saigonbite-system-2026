@@ -432,4 +432,10 @@ html, body { height: 100%; }
 .header-account button,.mobile-nav button { border:1px solid var(--sb-border); border-radius:18px; background:#fff; padding:7px 11px; color:var(--sb-green); font:inherit; cursor:pointer; }
 .auth-demo-accounts { display:grid; grid-template-columns:1fr auto; gap:8px 16px; margin-top:24px; padding-top:16px; border-top:1px solid var(--sb-border); color:var(--sb-text-2); font-size:13px; }
 .auth-demo-accounts code { color:var(--sb-green); font-family:inherit; font-weight:650; }
+.auth-demo { margin-top: 22px; padding-top: 16px; border-top: 1px solid var(--sb-border); }
+.auth-demo > p { display:flex; justify-content:space-between; gap:12px; margin:0 0 10px; color:var(--sb-text-2); font-size:12px; font-weight:700; }
+.auth-demo > p span { font-weight:500; }
+.auth-demo-roles { display:flex; flex-wrap:wrap; gap:8px; }
+.auth-demo-roles button { border:1px solid var(--sb-border); border-radius:18px; padding:7px 12px; background:#fff; color:var(--sb-green); font:inherit; font-size:12px; font-weight:650; cursor:pointer; }
+.auth-demo-roles button:hover,.auth-demo-roles button:focus-visible { border-color:var(--sb-orange); color:var(--sb-orange); }
 @media (max-width: 991.98px) { .header-account { display:none; } .mobile-nav form { padding:8px 16px; } }

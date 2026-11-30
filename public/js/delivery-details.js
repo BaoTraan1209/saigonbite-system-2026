@@ -4,6 +4,7 @@ const page = document.getElementById(
 );
 
 const deliveryId = Number(page.dataset.deliveryId);
+const csrfToken = document.querySelector('meta[name="csrf-token"]')?.content;
 
 const assignButton = document.getElementById(
     'assign-shipper'
@@ -11,6 +12,10 @@ const assignButton = document.getElementById(
 
 const pickupButton = document.getElementById(
     'confirm-pickup'
+);
+
+const resultLink = document.getElementById(
+    'delivery-result-link'
 );
 
 const shipperName = document.getElementById(
@@ -133,7 +138,9 @@ function renderDeliveryDetails() {
     document.getElementById(
         'payment-method'
     ).textContent =
-        order.payment_method === 'cash'
+        ['cash', 'cod', 'cash_on_delivery'].includes(
+            String(order.payment_method || '').toLowerCase()
+        )
             ? 'Cash on Delivery'
             : (order.payment_method || '—');
 
@@ -244,6 +251,9 @@ function updateButtons() {
     pickupButton.disabled =
         isSaving || !canPickup;
 
+    resultLink.hidden =
+        status !== 'picked_up';
+
     assignButton.textContent =
         currentDelivery?.shipper_name
             ? 'Shipper Assigned'
@@ -267,7 +277,8 @@ async function updateDeliveryStatus(payload) {
 
             headers: {
                 'Accept': 'application/json',
-                'Content-Type': 'application/json'
+                'Content-Type': 'application/json',
+                ...(csrfToken ? { 'X-CSRF-TOKEN': csrfToken } : {})
             },
 
             body: JSON.stringify(payload)
@@ -361,11 +372,7 @@ async function confirmPickup() {
             status: 'picked_up'
         });
 
-        showMessage(
-            'Pickup confirmed successfully.'
-        );
-
-        await loadDeliveryDetails();
+        window.location.href = `/deliveries/${deliveryId}/result`;
 
     } catch (error) {
 

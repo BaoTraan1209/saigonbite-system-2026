@@ -1,16 +1,20 @@
 
 let deliveries = [];
 let currentFilter = 'available';
+let isLoadingDeliveries = false;
 
 
 
 async function loadDeliveries() {
+    if (isLoadingDeliveries) return;
+    isLoadingDeliveries = true;
 
     try {
 
         const response = await fetch(
             '/api/deliveries',
             {
+                cache: 'no-store',
                 headers: {
                     'Accept': 'application/json'
                 }
@@ -48,6 +52,8 @@ async function loadDeliveries() {
 
         cell.colSpan = 6;
         cell.textContent = error.message;
+    } finally {
+        isLoadingDeliveries = false;
     }
 }
 
@@ -162,7 +168,9 @@ function renderDeliveries() {
             : '—';
 
         const paymentMethod =
-            order.payment_method === 'cash'
+            ['cash', 'cod', 'cash_on_delivery'].includes(
+                String(order.payment_method || '').toLowerCase()
+            )
                 ? 'COD'
                 : order.payment_method === 'online'
                     ? 'Online'
@@ -263,3 +271,9 @@ document.getElementById('search-delivery')
 // ==================================
 
 loadDeliveries();
+window.setInterval(() => {
+    if (!document.hidden) loadDeliveries();
+}, 15000);
+document.addEventListener('visibilitychange', () => {
+    if (!document.hidden) loadDeliveries();
+});

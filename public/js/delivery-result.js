@@ -5,6 +5,13 @@ console.log('Delivery Result JS loaded');
 const resultPage = document.getElementById(
     'delivery-result-page'
 );
+const csrfToken = document.querySelector('meta[name="csrf-token"]')?.content;
+
+function isCashPayment(method) {
+    return ['cash', 'cod', 'cash_on_delivery'].includes(
+        String(method || '').toLowerCase()
+    );
+}
 
 if (resultPage) {
 
@@ -103,8 +110,7 @@ if (resultPage) {
 
         const isPickedUp = status === 'picked_up';
 
-        const isCash =
-            currentDelivery?.order?.payment_method === 'cash';
+        const isCash = isCashPayment(currentDelivery?.order?.payment_method);
 
         const completed = [
             'delivered',
@@ -235,6 +241,7 @@ if (resultPage) {
             const response = await fetch(
                 '/api/deliveries',
                 {
+                    cache: 'no-store',
                     headers: {
                         'Accept': 'application/json'
                     }
@@ -338,7 +345,8 @@ if (resultPage) {
 
                 headers: {
                     'Accept': 'application/json',
-                    'Content-Type': 'application/json'
+                    'Content-Type': 'application/json',
+                    ...(csrfToken ? { 'X-CSRF-TOKEN': csrfToken } : {})
                 },
 
                 body: JSON.stringify(payload)
@@ -371,8 +379,7 @@ if (resultPage) {
                 return;
             }
 
-            const isCash =
-                currentDelivery.order.payment_method === 'cash';
+            const isCash = isCashPayment(currentDelivery.order.payment_method);
 
             const payload = {
                 status: 'delivered'

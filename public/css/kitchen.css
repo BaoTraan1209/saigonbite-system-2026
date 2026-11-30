@@ -313,6 +313,26 @@ body {
     font-weight: bold;
 }
 
+.kitchen-action-button {
+    margin-right: 8px;
+    padding: 7px 10px;
+    border: 0;
+    border-radius: 6px;
+    background: var(--dark-green);
+    color: white;
+    cursor: pointer;
+    font-weight: 600;
+}
+
+.kitchen-action-button.danger {
+    background: #A83E37;
+}
+
+.kitchen-action-button:disabled {
+    cursor: wait;
+    opacity: 0.65;
+}
+
 #order-count {
     color: var(--gray);
     font-size: 12px;

@@ -2,16 +2,33 @@ import { get, post } from '/assets/js/api.js';
 
 (() => {
   const KEY = 'saigonbite_order';
-  const defaults = { hubId: null, brandId: null, cart: {}, address: {}, payment: 'COD', orderId: null, idempotencyKey: null };
+  const ADDRESS_KEY = `${KEY}_address`;
+  const defaults = { hubId: null, brandId: null, cart: {}, payment: 'COD', orderId: null, idempotencyKey: null };
   let state;
-  try { state = { ...defaults, ...JSON.parse(localStorage.getItem(KEY) || '{}') }; }
+  try {
+    const saved = JSON.parse(localStorage.getItem(KEY) || '{}');
+    delete saved.address;
+    state = { ...defaults, ...saved };
+    state.address = JSON.parse(sessionStorage.getItem(ADDRESS_KEY) || '{}');
+  }
   catch { state = { ...defaults }; }
-  const save = () => localStorage.setItem(KEY, JSON.stringify(state));
+  localStorage.removeItem(KEY);
+  const save = () => {
+    const { address, ...orderState } = state;
+    localStorage.setItem(KEY, JSON.stringify(orderState));
+    sessionStorage.setItem(ADDRESS_KEY, JSON.stringify(address || {}));
+  };
   const $ = (id) => document.getElementById(id);
   const money = (value) => `${new Intl.NumberFormat('vi-VN').format(Number(value) || 0)} ₫`;
   const esc = (value) => String(value ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
   const itemInitial = (name) => esc(Array.from(String(name || '').trim())[0]?.toLocaleUpperCase('vi-VN') || '?');
   const showError = (error) => { alert(error.message || 'Không thể tải dữ liệu.'); };
+  document.querySelectorAll('form[action$="/logout"]').forEach((form) => {
+    form.addEventListener('submit', () => {
+      localStorage.removeItem(KEY);
+      sessionStorage.removeItem(ADDRESS_KEY);
+    });
+  });
   document.querySelectorAll('.voucher-row, .voucher-applied').forEach((element) => { element.hidden = true; });
 
   async function loadStart() {
@@ -20,15 +37,19 @@ import { get, post } from '/assets/js/api.js';
     const brandList = $('brand-list');
     const continueLink = $('continue-menu');
     if (!hubs.length) {
+      state.hubId = null;
+      state.brandId = null;
+      state.cart = {};
+      save();
       hubList.innerHTML = '<p class="muted">Chưa có chi nhánh đang hoạt động. Hãy nhập dữ liệu nhà hàng thật vào database.</p>';
       brandList.innerHTML = '<p class="muted">Thương hiệu sẽ hiển thị sau khi chọn chi nhánh.</p>';
-      continueLink?.addEventListener('click', (event) => event.preventDefault());
+      if (continueLink) continueLink.onclick = (event) => event.preventDefault();
       return;
     }
     if (!hubs.some((hub) => hub.id === state.hubId)) state.hubId = hubs[0].id;
     const availableBrands = await get(`/brands?hub_id=${state.hubId}`);
     if (!availableBrands.some((brand) => brand.id === state.brandId)) state.brandId = availableBrands[0]?.id ?? null;
-    hubList.innerHTML = hubs.map((hub) => `<button class="pick hub-card ${hub.id === state.hubId ? 'selected' : ''}" data-hub="${hub.id}"><i class="radio"></i><span class="pick-main"><b>${esc(hub.name)}</b><small>${esc(hub.address)}</small><small>SaigonBite queue: ${hub.current_load}/${hub.capacity}</small></span><em class="available">Listed branch</em></button>`).join('');
+    hubList.innerHTML = hubs.map((hub) => `<button class="pick hub-card ${hub.id === state.hubId ? 'selected' : ''}" data-hub="${hub.id}"><i class="radio"></i><span class="pick-main"><b>${esc(hub.name)}</b><small>${esc(hub.address)}</small></span><em class="available">Listed branch</em></button>`).join('');
     if (brandList) brandList.innerHTML = availableBrands.map((brand) => `<button class="pick brand-card ${brand.id === state.brandId ? 'selected' : ''}" data-brand="${brand.id}"><i class="radio"></i><i class="brand-icon red">${esc(brand.name.slice(0, 1))}</i><span class="pick-main"><b>${esc(brand.name)}</b><small>${esc(brand.description || '')}</small></span></button>`).join('') || '<p>No active brands at this hub.</p>';
     const updateLabel = () => {
       const hub = hubs.find((item) => item.id === state.hubId);
@@ -63,6 +84,14 @@ import { get, post } from '/assets/js/api.js';
       get(`/hubs/${state.hubId}`), get(`/brands/${state.brandId}?hub_id=${state.hubId}`),
       get(`/menu-items?hub_id=${state.hubId}&brand_id=${state.brandId}`),
     ]);
+    if (!hub.accepting_orders) {
+      state.hubId = null;
+      state.brandId = null;
+      state.cart = {};
+      save();
+      location.replace('/order');
+      return;
+    }
     $('menu-brand').textContent = `${brand.name} / ${hub.name}`;
     $('menu-address').textContent = hub.address;
     if ($('menu-status')) $('menu-status').textContent = hub.status;
@@ -164,6 +193,24 @@ import { get, post } from '/assets/js/api.js';
   }
 
   const path = location.pathname;
-  const task = path === '/' || path === '/order' ? loadStart() : path === '/order/menu' ? loadMenu() : path === '/order/checkout' ? loadCheckout() : path === '/order/review' ? loadReview() : path === '/order/success' ? loadSuccess() : Promise.resolve();
-  task.catch(showError);
+  const loadCurrentPage = () => path === '/' || path === '/order' ? loadStart() : path === '/order/menu' ? loadMenu() : path === '/order/checkout' ? loadCheckout() : path === '/order/review' ? loadReview() : path === '/order/success' ? loadSuccess() : Promise.resolve();
+  const handlePageLoadError = (error) => {
+    if (error.status === 404 && ['/order/menu', '/order/checkout', '/order/review'].includes(path)) {
+      state.hubId = null;
+      state.brandId = null;
+      state.cart = {};
+      state.idempotencyKey = null;
+      save();
+      location.replace('/order');
+      return;
+    }
+    showError(error);
+  };
+  loadCurrentPage().catch(handlePageLoadError);
+  document.addEventListener('visibilitychange', () => {
+    if (!document.hidden) loadCurrentPage().catch(handlePageLoadError);
+  });
+  window.addEventListener('pageshow', (event) => {
+    if (event.persisted) location.reload();
+  });
 })();

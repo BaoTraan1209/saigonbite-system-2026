@@ -9,6 +9,7 @@ class Delivery extends Model
 {
     protected $fillable = [
         'order_id',
+        'shipper_user_id',
         'shipper_name',
         'shipper_phone',
         'status',
@@ -29,6 +30,11 @@ class Delivery extends Model
     public function order(): BelongsTo
     {
         return $this->belongsTo(Order::class);
+    }
+
+    public function shipper(): BelongsTo
+    {
+        return $this->belongsTo(User::class, 'shipper_user_id');
     }
 
 

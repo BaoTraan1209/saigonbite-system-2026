@@ -48,6 +48,15 @@ class AuthController extends Controller
 
     private function roleHome(string $role): RedirectResponse
     {
-        return redirect()->route($role === 'admin' ? 'admin.dashboard' : 'order.start');
+        $route = match ($role) {
+            'admin' => 'admin.operations',
+            'customer' => 'order.start',
+            'manager' => 'manager.dashboard',
+            'kitchen' => 'kitchen.index',
+            'delivery' => 'deliveries.index',
+            default => 'dashboard',
+        };
+
+        return redirect()->route($route);
     }
 }

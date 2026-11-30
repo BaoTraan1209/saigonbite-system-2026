@@ -8,6 +8,7 @@ use App\Http\Requests\StoreMenuItemRequest;
 use App\Http\Requests\UpdateBrandRequest;
 use App\Http\Requests\UpdateMenuItemRequest;
 use App\Models\Brand;
+use App\Models\Hub;
 use App\Models\MenuItem;
 use App\Repositories\Contracts\CatalogRepositoryInterface;
 use App\Services\CatalogService;
@@ -39,7 +40,11 @@ class CatalogController extends Controller
     {
         if ($request->user()->role === 'customer') {
             $hubId = (int) $request->validate(['hub_id' => 'required|integer|exists:hubs,id'])['hub_id'];
-            if ($brand->status !== 'active' || ! $brand->hubs()->whereKey($hubId)->exists()) {
+            if (
+                $brand->status !== 'active'
+                || ! Hub::query()->whereKey($hubId)->where('status', 'active')->exists()
+                || ! $brand->hubs()->whereKey($hubId)->exists()
+            ) {
                 abort(404);
             }
             $brand->setRelation('menuItems', $this->repo->items($brand->id, $hubId, true));
@@ -69,7 +74,11 @@ class CatalogController extends Controller
     {
         if ($request->user()->role === 'customer') {
             $hubId = (int) $request->validate(['hub_id' => 'required|integer|exists:hubs,id'])['hub_id'];
-            if ($brand->status !== 'active' || ! $brand->hubs()->whereKey($hubId)->exists()) {
+            if (
+                $brand->status !== 'active'
+                || ! Hub::query()->whereKey($hubId)->where('status', 'active')->exists()
+                || ! $brand->hubs()->whereKey($hubId)->exists()
+            ) {
                 abort(404);
             }
 
@@ -88,6 +97,16 @@ class CatalogController extends Controller
         $customer = $request->user()->role === 'customer';
         if ($customer && ! isset($filters['hub_id'])) {
             throw ValidationException::withMessages(['hub_id' => 'Select a Hub to browse menu availability.']);
+        }
+        if ($customer && isset($filters['brand_id'])) {
+            $brand = Brand::query()->findOrFail($filters['brand_id']);
+            if (
+                $brand->status !== 'active'
+                || ! Hub::query()->whereKey($filters['hub_id'])->where('status', 'active')->exists()
+                || ! $brand->hubs()->whereKey($filters['hub_id'])->exists()
+            ) {
+                abort(404);
+            }
         }
 
         return response()->json($this->repo->items(

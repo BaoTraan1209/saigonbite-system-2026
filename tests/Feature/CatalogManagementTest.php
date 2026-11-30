@@ -142,6 +142,83 @@ class CatalogManagementTest extends TestCase
             ->assertJsonPath('0.is_available', true);
     }
 
+    public function test_customer_hub_and_brand_catalog_reflect_admin_updates(): void
+    {
+        $admin = User::create([
+            'name' => 'Catalog Update Admin',
+            'username' => 'catalog_update_admin',
+            'email' => 'catalog-update-admin@example.test',
+            'password' => 'test-password',
+            'role' => 'admin',
+        ]);
+        $brand = Brand::create(['name' => 'Original Brand', 'status' => 'active']);
+        $hub = Hub::create([
+            'name' => 'Original Hub',
+            'address' => 'District 1',
+            'capacity' => 5,
+            'status' => 'active',
+        ]);
+        $hub->brands()->attach($brand);
+        $item = MenuItem::create([
+            'brand_id' => $brand->id,
+            'name' => 'Available Item',
+            'price' => 25000,
+            'is_active' => true,
+            'is_available' => true,
+        ]);
+        $hub->menuItems()->attach($item, ['is_available' => true]);
+
+        $customer = User::create([
+            'name' => 'Catalog Refresh Customer',
+            'username' => 'catalog_refresh_customer',
+            'email' => 'catalog-refresh-customer@example.test',
+            'password' => 'test-password',
+            'role' => 'customer',
+        ]);
+        $this->actingAs($customer);
+        $this->getJson('/api/hubs?available=1')
+            ->assertOk()->assertJsonPath('0.name', 'Original Hub');
+        $this->getJson("/api/brands?hub_id={$hub->id}")
+            ->assertOk()->assertJsonPath('0.name', 'Original Brand');
+
+        $this->actingAs($admin);
+        $this->putJson("/api/brands/{$brand->id}", [
+            'name' => 'Updated Brand',
+            'status' => 'active',
+        ])->assertOk();
+        $this->putJson("/api/hubs/{$hub->id}", [
+            'name' => 'Updated Hub',
+            'brand_ids' => [],
+        ])->assertOk();
+
+        $this->actingAs($customer);
+        $this->getJson('/api/hubs?available=1')
+            ->assertOk()->assertJsonPath('0.name', 'Updated Hub');
+        $this->getJson("/api/brands?hub_id={$hub->id}")
+            ->assertOk()->assertJsonCount(0);
+
+        $this->actingAs($admin);
+        $this->putJson("/api/hubs/{$hub->id}", [
+            'brand_ids' => [$brand->id],
+        ])->assertOk();
+
+        $this->actingAs($customer);
+        $this->getJson("/api/brands?hub_id={$hub->id}")
+            ->assertOk()->assertJsonPath('0.name', 'Updated Brand');
+
+        $this->actingAs($admin);
+        $this->patchJson("/api/hubs/{$hub->id}/status", [
+            'status' => 'suspended',
+        ])->assertOk();
+
+        $this->actingAs($customer);
+        $this->getJson('/api/hubs?available=1')
+            ->assertOk()->assertJsonCount(0);
+        $this->getJson("/api/brands?hub_id={$hub->id}")
+            ->assertOk()->assertJsonCount(0);
+        $this->getJson("/api/hubs/{$hub->id}")->assertNotFound();
+    }
+
     public function test_catalog_endpoints_return_real_database_relations(): void
     {
         $this->signInAsAdmin();

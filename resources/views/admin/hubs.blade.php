@@ -69,6 +69,10 @@
                 <label>Phone</label>
                 <input name="phone" maxlength="30">
 
+                <label for="hub-brand-ids">Assigned Brands</label>
+                <select id="hub-brand-ids" name="brand_ids" multiple size="4"></select>
+                <small>Newly assigned brands inherit each menu item’s current availability.</small>
+
                 <label>Kitchen Capacity</label>
                 <input
                         name="capacity"

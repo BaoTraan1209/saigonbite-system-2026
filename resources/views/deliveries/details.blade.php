@@ -173,6 +173,13 @@
                 Confirm Pickup
             </button>
 
+            <a id="delivery-result-link"
+               class="primary-btn"
+               href="{{ route('deliveries.result', ['id' => $deliveryId]) }}"
+               hidden>
+                Confirm Delivery Outcome
+            </a>
+
             <p id="pickup-description"
                class="muted small-text">
                 Loading pickup information...

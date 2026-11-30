@@ -3,6 +3,7 @@
 namespace App\Repositories;
 
 use App\Models\Brand;
+use App\Models\Hub;
 use App\Models\MenuItem;
 use App\Repositories\Contracts\CatalogRepositoryInterface;
 use Illuminate\Database\Eloquent\Collection;
@@ -17,6 +18,10 @@ class CatalogRepository implements CatalogRepositoryInterface
 
     public function brandsForHub(int $hubId): Collection
     {
+        if (! Hub::query()->whereKey($hubId)->where('status', 'active')->exists()) {
+            return new Collection();
+        }
+
         return Brand::with(['menuItems' => fn ($items) => $items
             ->where('menu_items.is_active', true)
             ->whereHas('hubs', fn ($hubs) => $hubs->where('hubs.id', $hubId))])

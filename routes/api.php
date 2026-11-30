@@ -5,6 +5,7 @@ use App\Http\Controllers\Api\CustomerAddressController;
 use App\Http\Controllers\Api\DeliveryController;
 use App\Http\Controllers\Api\HubController;
 use App\Http\Controllers\Api\KitchenController;
+use App\Http\Controllers\Api\KitchenStaffController;
 use App\Http\Controllers\Api\OrderController;
 use App\Http\Controllers\Api\ReportController;
 use Illuminate\Support\Facades\Route;
@@ -21,8 +22,11 @@ Route::middleware(['web', 'auth'])->group(function () {
     });
 
     Route::middleware('role:admin')->group(function () {
+        Route::get('/kitchen/staff', [KitchenStaffController::class, 'index']);
+        Route::patch('/kitchen/staff/{user}', [KitchenStaffController::class, 'update']);
         Route::post('/hubs', [HubController::class, 'store']);
         Route::put('/hubs/{hub}', [HubController::class, 'update']);
+        Route::put('/hubs/{hub}/brands', [HubController::class, 'syncBrands']);
         Route::patch('/hubs/{hub}/status', [HubController::class, 'changeStatus']);
         Route::post('/brands', [CatalogController::class, 'store']);
         Route::put('/brands/{brand}', [CatalogController::class, 'update']);
@@ -31,9 +35,16 @@ Route::middleware(['web', 'auth'])->group(function () {
         Route::put('/menu-items/{menuItem}', [CatalogController::class, 'updateItem']);
         Route::delete('/menu-items/{menuItem}', [CatalogController::class, 'deleteItem']);
         Route::get('/orders', [OrderController::class, 'index']);
+    });
+
+    Route::middleware('role:admin,kitchen')->group(function () {
         Route::get('/kitchen/orders', [KitchenController::class, 'index']);
         Route::patch('/kitchen/orders/{order}/status', [KitchenController::class, 'updateStatus']);
+    });
+
+    Route::middleware('role:admin,delivery')->group(function () {
         Route::get('/deliveries', [DeliveryController::class, 'index']);
+        Route::get('/deliveries/{delivery}', [DeliveryController::class, 'show']);
         Route::patch('/deliveries/{delivery}/status', [DeliveryController::class, 'updateStatus']);
     });
 

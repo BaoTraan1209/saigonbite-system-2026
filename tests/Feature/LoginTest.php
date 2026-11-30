@@ -3,6 +3,7 @@
 namespace Tests\Feature;
 
 use App\Models\User;
+use Database\Seeders\DefaultAccountsSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\TestCase;
 
@@ -15,7 +16,7 @@ class LoginTest extends TestCase
         $admin = $this->makeUser('admin');
         $this->get('/login')->assertOk();
         $this->post('/login', ['login' => 'admin', 'password' => '123456'])
-            ->assertRedirect(route('admin.dashboard'));
+            ->assertRedirect(route('admin.operations'));
         $this->assertAuthenticatedAs($admin);
         $this->get('/admin/catalog')->assertOk()->assertSee('Log out')->assertSee('class="admin-profile account-corner"', false);
         $this->get('/order')->assertForbidden();
@@ -38,6 +39,40 @@ class LoginTest extends TestCase
         $this->getJson('/api/brands')->assertUnprocessable()->assertJsonValidationErrors('hub_id');
         $this->postJson('/api/brands', ['name' => 'Customer should not create this'])
             ->assertForbidden();
+    }
+
+    public function test_seeded_staff_accounts_enter_their_own_workspaces_and_apis(): void
+    {
+        $this->seed(DefaultAccountsSeeder::class);
+
+        $workspaces = [
+            'admin' => 'admin.operations',
+            'customer' => 'order.start',
+            'manager' => 'manager.dashboard',
+            'kitchen' => 'kitchen.index',
+            'delivery' => 'deliveries.index',
+        ];
+
+        foreach ($workspaces as $role => $route) {
+            $this->post('/login', ['login' => $role, 'password' => '123456'])
+                ->assertRedirect(route($route));
+            $this->get(route($route))->assertOk();
+
+            if ($role === 'manager') {
+                $this->getJson('/api/reports/summary')->assertOk();
+                $this->getJson('/api/kitchen/orders')->assertForbidden();
+            } elseif ($role === 'kitchen') {
+                $this->getJson('/api/kitchen/orders')->assertOk();
+                $this->getJson('/api/deliveries')->assertForbidden();
+            } elseif ($role === 'delivery') {
+                $this->getJson('/api/deliveries')->assertOk();
+                $this->getJson('/api/kitchen/orders')->assertForbidden();
+            }
+
+            $this->post('/logout')->assertRedirect(route('login'));
+        }
+
+        $this->getJson('/api/kitchen/orders')->assertUnauthorized();
     }
 
     private function makeUser(string $role): User

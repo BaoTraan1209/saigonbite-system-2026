@@ -1,0 +1,477 @@
+:root {
+    --sb-green: #263f2d;
+    --sb-green-light: #60775a;
+    --sb-orange: #e95125;
+    --sb-orange-dark: #d9441b;
+    --sb-orange-soft: #fff1e8;
+    --sb-canvas: #f8f7f4;
+    --sb-surface: #fff;
+    --sb-text: #292825;
+    --sb-muted: #77776f;
+    --sb-border: #e8e5df;
+    --sb-success: #438565;
+    --sb-danger: #b74438;
+    --sb-radius: 12px;
+    --sb-shadow: 0 8px 26px rgb(38 63 45 / 6%);
+}
+
+body.customer-shell,
+body.staff-shell,
+body.admin-body,
+body.auth-body {
+    font-family: Inter, Arial, sans-serif;
+    color: var(--sb-text);
+    background: var(--sb-canvas);
+}
+
+body.customer-shell,
+body.staff-shell,
+body.admin-body {
+    min-height: 100vh;
+}
+
+body.customer-shell *,
+body.staff-shell *,
+body.admin-body *,
+body.auth-body * {
+    box-sizing: border-box;
+}
+
+body.customer-shell h1,
+body.staff-shell h1,
+body.admin-body h1,
+body.auth-body h1 {
+    color: var(--sb-green);
+    letter-spacing: -.035em;
+}
+
+body.customer-shell a,
+body.staff-shell a,
+body.admin-body a {
+    transition: color .16s ease, background-color .16s ease, border-color .16s ease;
+}
+
+/* Keep customer, staff, and admin workspaces on the same header system. */
+body.customer-shell .site-header,
+body.staff-shell .sb-header,
+body.admin-body .admin-header {
+    min-height: 68px;
+    height: auto;
+    padding: 10px max(calc((100vw - 1320px) / 2), 24px);
+    gap: 20px;
+    background: var(--sb-surface);
+    border-bottom: 1px solid var(--sb-border);
+    box-shadow: 0 2px 10px rgb(38 63 45 / 3%);
+}
+
+body.customer-shell .header-inner {
+    min-height: 48px;
+    height: auto;
+}
+
+body.customer-shell .logo,
+body.staff-shell .sb-logo,
+body.admin-body .admin-logo {
+    color: var(--sb-green);
+    font-size: 23px;
+    font-weight: 800;
+    letter-spacing: -.045em;
+}
+
+body.customer-shell .logo span,
+body.staff-shell .sb-orange,
+body.admin-body .admin-logo b {
+    color: var(--sb-orange);
+}
+
+body.customer-shell nav a,
+body.customer-shell .mobile-nav a,
+body.staff-shell .sb-nav a,
+body.admin-body .admin-nav a {
+    border-radius: 9px;
+    color: #5e665f;
+    font-size: 12px;
+    font-weight: 650;
+}
+
+body.customer-shell nav a.active,
+body.customer-shell nav a:hover,
+body.customer-shell .mobile-nav a:hover,
+body.staff-shell .sb-nav a.active,
+body.staff-shell .sb-nav a:hover,
+body.admin-body .admin-nav a.active,
+body.admin-body .admin-nav a:hover {
+    background: var(--sb-orange-soft);
+    color: var(--sb-orange);
+}
+
+body.customer-shell .page,
+body.staff-shell .sb-container,
+body.admin-body .admin-main {
+    width: min(100% - 40px, 1320px);
+    max-width: 1320px;
+    margin: 0 auto;
+    padding-top: 32px;
+    padding-bottom: 48px;
+}
+
+body.customer-shell .page {
+    min-height: calc(100vh - 140px);
+}
+
+body.staff-shell .sb-container {
+    min-height: calc(100vh - 160px);
+}
+
+body.admin-body .admin-main {
+    padding-left: 20px;
+    padding-right: 20px;
+}
+
+body.customer-shell .footer,
+body.staff-shell .sb-footer {
+    color: var(--sb-muted);
+    border-color: var(--sb-border);
+    font-size: 11px;
+}
+
+/* Shared surfaces, reports, detail panels, and operational cards. */
+body.customer-shell .pick,
+body.customer-shell .menu-item,
+body.customer-shell .summary,
+body.customer-shell .panel,
+body.customer-shell .selection,
+body.customer-shell .order-meta,
+body.staff-shell .order-card,
+body.staff-shell .detail-card,
+body.staff-shell .result-card,
+body.admin-body .operations-panel,
+body.admin-body .content-card,
+body.admin-body .hub-card,
+body.admin-body .report-section {
+    background: var(--sb-surface);
+    border: 1px solid var(--sb-border);
+    border-radius: var(--sb-radius);
+    box-shadow: var(--sb-shadow);
+}
+
+body.customer-shell .pick {
+    min-height: 88px;
+    padding: 17px;
+    transition: transform .16s ease, border-color .16s ease, box-shadow .16s ease;
+}
+
+body.customer-shell .pick:hover {
+    transform: translateY(-2px);
+    border-color: #efb29d;
+    box-shadow: 0 10px 24px rgb(38 63 45 / 8%);
+}
+
+body.customer-shell .pick.selected {
+    border-color: var(--sb-orange);
+    background: #fffaf7;
+}
+
+body.customer-shell .btn-orange,
+body.customer-shell .hero-order-btn,
+body.staff-shell button.primary-btn,
+body.staff-shell .result-button.success-button,
+body.admin-body .button.primary,
+body.admin-body .hub-management button:not(.danger) {
+    border: 1px solid var(--sb-orange);
+    border-radius: 8px;
+    background: var(--sb-orange);
+    color: #fff;
+    font-family: inherit;
+    font-weight: 700;
+    transition: background .16s ease, transform .16s ease, box-shadow .16s ease;
+}
+
+body.customer-shell .btn-orange:hover,
+body.customer-shell .hero-order-btn:hover,
+body.staff-shell button.primary-btn:hover:not(:disabled),
+body.staff-shell .result-button.success-button:hover:not(:disabled),
+body.admin-body .button.primary:hover,
+body.admin-body .hub-management button:not(.danger):hover {
+    border-color: var(--sb-orange-dark);
+    background: var(--sb-orange-dark);
+    color: #fff;
+    box-shadow: 0 5px 14px rgb(233 81 37 / 18%);
+    transform: translateY(-1px);
+}
+
+body.staff-shell button,
+body.admin-body button,
+body.customer-shell button {
+    font-family: inherit;
+}
+
+body.staff-shell button:disabled,
+body.admin-body button:disabled,
+body.customer-shell button:disabled {
+    cursor: not-allowed;
+    opacity: .58;
+}
+
+body.customer-shell input:not([type="checkbox"]):not([type="radio"]),
+body.customer-shell select,
+body.customer-shell textarea,
+body.staff-shell input:not([type="checkbox"]):not([type="radio"]),
+body.staff-shell select,
+body.staff-shell textarea,
+body.admin-body input:not([type="checkbox"]):not([type="radio"]),
+body.admin-body select,
+body.admin-body textarea {
+    border: 1px solid var(--sb-border);
+    border-radius: 8px;
+    color: var(--sb-text);
+    font: inherit;
+    transition: border-color .16s ease, box-shadow .16s ease;
+}
+
+body.customer-shell input:focus,
+body.customer-shell select:focus,
+body.customer-shell textarea:focus,
+body.staff-shell input:focus,
+body.staff-shell select:focus,
+body.staff-shell textarea:focus,
+body.admin-body input:focus,
+body.admin-body select:focus,
+body.admin-body textarea:focus {
+    border-color: #efa58d;
+    box-shadow: 0 0 0 3px rgb(233 81 37 / 10%);
+    outline: none;
+}
+
+body.staff-shell .order-card,
+body.staff-shell .detail-card,
+body.staff-shell .result-card {
+    padding: 22px;
+}
+
+body.staff-shell .page-title {
+    font-size: clamp(26px, 3vw, 34px);
+    font-weight: 800;
+}
+
+body.staff-shell .page-description,
+body.admin-body .operations-heading p,
+body.admin-body .hub-heading p,
+body.admin-body .report-heading p {
+    color: var(--sb-muted);
+    line-height: 1.65;
+}
+
+body.staff-shell .order-table {
+    border-collapse: collapse;
+}
+
+body.staff-shell .order-table th {
+    background: #f7f6f2;
+    color: #62685f;
+    font-size: 11px;
+    font-weight: 700;
+}
+
+body.staff-shell .order-table td {
+    color: #41463f;
+    font-size: 12px;
+}
+
+body.staff-shell .order-table th,
+body.staff-shell .order-table td {
+    border-color: var(--sb-border);
+    padding: 12px 14px;
+}
+
+body.staff-shell .order-table tbody tr:hover {
+    background: #fffaf7;
+}
+
+body.staff-shell .stats-grid,
+body.staff-shell .delivery-stats,
+body.admin-body .operations-stats,
+body.admin-body .report-stats,
+body.admin-body .hub-stats {
+    gap: 14px;
+}
+
+body.staff-shell .stat-card,
+body.admin-body .operations-stats article,
+body.admin-body .report-stat,
+body.admin-body .hub-stat {
+    border: 1px solid var(--sb-border);
+    border-radius: var(--sb-radius);
+    background: var(--sb-surface);
+    box-shadow: var(--sb-shadow);
+}
+
+body.admin-body .operations-tabs {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 7px;
+    border-bottom: 1px solid var(--sb-border);
+}
+
+body.admin-body .operations-tabs button {
+    border: 1px solid transparent;
+    border-radius: 8px 8px 0 0;
+    background: transparent;
+    color: #5e665f;
+    font-weight: 650;
+}
+
+body.admin-body .operations-tabs button:hover,
+body.admin-body .operations-tabs button.active {
+    border-color: var(--sb-border);
+    background: #fff;
+    color: var(--sb-orange);
+}
+
+body.admin-body .operations-panel {
+    padding: 22px;
+}
+
+body.admin-body .hub-management {
+    color: var(--sb-text);
+}
+
+body.admin-body .hub-stat strong,
+body.admin-body .report-stat strong {
+    color: var(--sb-green);
+}
+
+body.admin-body .hub-card {
+    box-shadow: none;
+}
+
+body.admin-body .hub-management button,
+body.admin-body .report-heading button {
+    min-height: 36px;
+    padding: 8px 13px;
+    border-radius: 8px;
+    font-weight: 650;
+}
+
+body.admin-body .hub-management button.danger,
+body.staff-shell .kitchen-action-button.danger,
+body.staff-shell .result-button.failure-button {
+    border-color: var(--sb-danger);
+    background: var(--sb-danger);
+    color: #fff;
+}
+
+body.admin-body .hub-management button.danger:hover,
+body.staff-shell .kitchen-action-button.danger:hover,
+body.staff-shell .result-button.failure-button:hover:not(:disabled) {
+    background: #96372e;
+    color: #fff;
+}
+
+body.admin-body .report-section h3,
+body.admin-body .hub-heading h2 {
+    color: var(--sb-green);
+}
+
+body.admin-body .report-bar-fill {
+    background: var(--sb-orange);
+}
+
+body.staff-shell .status-submitted,
+body.staff-shell .status-waiting {
+    background: #edf4eb;
+    color: var(--sb-success);
+}
+
+body.staff-shell .status-failed {
+    background: #fdecea;
+    color: var(--sb-danger);
+}
+
+body.auth-body .auth-card {
+    border: 1px solid var(--sb-border);
+    border-radius: 18px;
+    box-shadow: 0 20px 60px rgb(38 63 45 / 11%);
+}
+
+body.auth-body .auth-logo {
+    letter-spacing: -.045em;
+}
+
+@media (max-width: 900px) {
+    body.customer-shell .site-header,
+    body.staff-shell .sb-header,
+    body.admin-body .admin-header {
+        padding-left: 18px;
+        padding-right: 18px;
+    }
+
+    body.customer-shell .page,
+    body.staff-shell .sb-container,
+    body.admin-body .admin-main {
+        width: min(100% - 32px, 1320px);
+        padding-top: 24px;
+    }
+
+    body.staff-shell .details-grid,
+    body.staff-shell .result-grid {
+        grid-template-columns: 1fr;
+    }
+}
+
+@media (max-width: 600px) {
+    body.customer-shell .page,
+    body.staff-shell .sb-container,
+    body.admin-body .admin-main {
+        width: min(100% - 24px, 1320px);
+        padding-top: 18px;
+        padding-bottom: 30px;
+    }
+
+    body.staff-shell .sb-header {
+        padding: 10px 14px;
+    }
+
+    body.staff-shell .sb-container .order-card,
+    body.staff-shell .detail-card,
+    body.staff-shell .result-card,
+    body.admin-body .operations-panel {
+        padding: 15px;
+    }
+
+    body.staff-shell .order-card-header,
+    body.staff-shell .page-title-row,
+    body.admin-body .operations-heading,
+    body.admin-body .report-heading,
+    body.admin-body .hub-heading {
+        align-items: flex-start;
+        flex-direction: column;
+    }
+
+    body.staff-shell .order-card-header input,
+    body.staff-shell #search-order,
+    body.staff-shell #search-delivery {
+        width: 100%;
+    }
+
+    body.staff-shell .filter-tabs {
+        overflow-x: auto;
+        white-space: nowrap;
+    }
+
+    body.staff-shell .delivery-stats,
+    body.admin-body .operations-stats,
+    body.admin-body .report-stats,
+    body.admin-body .hub-stats {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    body.customer-shell *,
+    body.staff-shell *,
+    body.admin-body * {
+        scroll-behavior: auto !important;
+        transition-duration: .01ms !important;
+    }
+}

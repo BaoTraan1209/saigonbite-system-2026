@@ -25,6 +25,8 @@ class ManagementRequest extends FormRequest
                 'capacity' => 'required|integer|min:1',
                 'quiet_threshold' => 'sometimes|integer|min:0|max:99',
                 'busy_threshold' => 'sometimes|integer|min:1|max:100',
+                'brand_ids' => 'sometimes|array',
+                'brand_ids.*' => 'integer|distinct|exists:brands,id',
             ],
 
             // Cập nhật Hub
@@ -35,6 +37,8 @@ class ManagementRequest extends FormRequest
                 'capacity' => 'sometimes|integer|min:1',
                 'quiet_threshold' => 'sometimes|integer|min:0|max:99',
                 'busy_threshold' => 'sometimes|integer|min:1|max:100',
+                'brand_ids' => 'sometimes|array',
+                'brand_ids.*' => 'integer|distinct|exists:brands,id',
             ],
 
             // Thay đổi trạng thái Hub
@@ -48,6 +52,11 @@ class ManagementRequest extends FormRequest
                         'archived'
                     ])
                 ],
+            ],
+
+            'syncBrands' => [
+                'brand_ids' => 'present|array',
+                'brand_ids.*' => 'integer|distinct|exists:brands,id',
             ],
 
             //UC16

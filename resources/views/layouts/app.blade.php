@@ -11,10 +11,15 @@
 
     <title>@yield('title', 'SaigonBite')</title>
 
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap">
+
     @yield('styles')
+    <link rel="stylesheet" href="{{ asset('css/system-ui.css') }}?v=20261130-1">
 </head>
 
-<body>
+<body class="staff-shell">
 
     
     <header class="sb-header">
@@ -30,15 +35,12 @@
                 Dashboard
             </a>
 
-            <a href="{{ url('/kitchen') }}"
-               class="{{ request()->is('kitchen*') ? 'active' : '' }}">
-                Kitchen Orders
-            </a>
-
-            <a href="{{ url('/deliveries') }}"
-               class="{{ request()->is('deliveries*') ? 'active' : '' }}">
-                Deliveries
-            </a>
+            @if(in_array(auth()->user()->role, ['admin', 'kitchen'], true))
+                <a href="{{ url('/kitchen') }}" class="{{ request()->is('kitchen*') ? 'active' : '' }}">Kitchen Orders</a>
+            @endif
+            @if(in_array(auth()->user()->role, ['admin', 'delivery'], true))
+                <a href="{{ url('/deliveries') }}" class="{{ request()->is('deliveries*') ? 'active' : '' }}">Deliveries</a>
+            @endif
 
         </nav>
 
@@ -51,6 +53,10 @@
                 <strong>@yield('role', 'Staff')</strong>
                 <small>SaigonBite</small>
             </div>
+            <form method="POST" action="{{ route('logout') }}" style="margin-left:16px">
+                @csrf
+                <button type="submit" style="border:1px solid currentColor;border-radius:20px;background:transparent;padding:7px 10px;color:inherit;cursor:pointer">Switch account</button>
+            </form>
         </div>
 
     </header>

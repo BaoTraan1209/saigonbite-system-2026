@@ -13,8 +13,14 @@ window.loadHubs = async function () {
     const form = find('#hub-form');
     const dialog = find('#hub-dialog');
     const detailDialog = find('#hub-detail-dialog');
+    const brandSelect = find('#hub-brand-ids');
 
     let hubs = [];
+
+    const brands = await api('/brands');
+    brandSelect.innerHTML = brands.map(brand =>
+        `<option value="${Number(brand.id)}">${escape(brand.name)}</option>`
+    ).join('');
 
     function escape(value) {
         return String(value ?? '').replace(
@@ -189,6 +195,7 @@ window.loadHubs = async function () {
             <p><b>Workload:</b> ${escape(hub.workload_level)}</p>
             <p><b>Quiet Threshold:</b> ${escape(hub.quiet_threshold)}%</p>
             <p><b>Busy Threshold:</b> ${escape(hub.busy_threshold)}%</p>
+            <p><b>Brands:</b> ${escape((hub.brands || []).map(brand => brand.name).join(', ') || 'None')}</p>
         `;
 
         detailDialog.showModal();
@@ -210,6 +217,9 @@ window.loadHubs = async function () {
 
         form.elements.busy_threshold.value =
             hub.busy_threshold ?? 90;
+        Array.from(brandSelect.options).forEach(option => {
+            option.selected = (hub.brands || []).some(brand => Number(brand.id) === Number(option.value));
+        });
 
         find('#hub-form-title').textContent = 'Edit Hub';
 
@@ -290,6 +300,7 @@ window.loadHubs = async function () {
 
         data.busy_threshold =
             Number(data.busy_threshold);
+        data.brand_ids = Array.from(brandSelect.selectedOptions, option => Number(option.value));
 
         if (data.quiet_threshold >= data.busy_threshold) {
             alert('Quiet threshold must be lower than Busy threshold.');

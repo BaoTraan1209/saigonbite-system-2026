@@ -13,6 +13,11 @@
             </button>
         </div>
 
+        <div class="report-filters">
+            <label>From <input id="report-from" type="date"></label>
+            <label>To <input id="report-to" type="date"></label>
+        </div>
+
         <div id="report-message"></div>
 
         <div class="report-stats">

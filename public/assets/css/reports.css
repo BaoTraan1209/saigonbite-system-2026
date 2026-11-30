@@ -109,3 +109,6 @@
         flex-wrap: wrap;
     }
 }
+.report-filters{display:flex;flex-wrap:wrap;gap:12px;margin:-8px 0 20px}
+.report-filters label{display:flex;align-items:center;gap:7px;color:#687786;font-size:12px}
+.report-filters input{border:1px solid #dfe4e8;border-radius:7px;padding:7px 9px;color:#243040;font:inherit}

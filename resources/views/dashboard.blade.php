@@ -1,96 +1,55 @@
-<!doctype html>
-<html lang="en">
+@extends('admin.layout')
 
-<head>
+@section('title', auth()->user()->role === 'admin' ? 'Admin Workspace | SaigonBite' : 'Manager Reports | SaigonBite')
 
-    <meta charset="utf-8">
+@push('styles')
+    <link rel="stylesheet" href="{{ asset('assets/css/hubs.css') }}">
+    <link rel="stylesheet" href="{{ asset('assets/css/reports.css') }}">
+    <link rel="stylesheet" href="{{ asset('assets/css/app.css') }}?v=20261130-2">
+@endpush
 
-    <meta
-            name="viewport"
-            content="width=device-width, initial-scale=1"
-    >
-
-    <meta name="csrf-token" content="{{ csrf_token() }}">
-
-    <title>SaigonBite Dashboard</title>
-
-    <link rel="stylesheet" href="/css/app.css">
-
-    <!-- UC13 -->
-    <link rel="stylesheet" href="/css/hubs.css">
-
-    <!-- UC16 -->
-    <link rel="stylesheet" href="/css/reports.css">
-
-</head>
-
-<body>
-
-<header>
-    <h1>SaigonBite</h1>
-    <span>Online Food Delivery Hub Platform</span>
-</header>
-
-<main>
-
-    <section class="stats">
-
-        <div class="stat">
-            <b>{{ $stats['orders'] }}</b>
-            <span>Orders</span>
+@section('content')
+<div class="operations-workspace">
+    <div class="operations-heading">
+        <div>
+            <div class="eyebrow">SAIGONBITE WORKSPACE</div>
+            <h1>{{ auth()->user()->role === 'admin' ? 'Operations overview' : 'Performance reports' }}</h1>
+            <p>Welcome back, {{ auth()->user()->name }}. Review the latest activity across SaigonBite.</p>
         </div>
+        @if(auth()->user()->role === 'admin')
+            <a class="button secondary" href="{{ route('admin.dashboard') }}">Catalog overview</a>
+        @endif
+    </div>
 
-        <div class="stat">
-            <b>{{ $stats['hubs'] }}</b>
-            <span>Hubs</span>
-        </div>
-
-        <div class="stat">
-            <b>{{ $stats['brands'] }}</b>
-            <span>Brands</span>
-        </div>
-
-        <div class="stat">
-            <b>{{ $stats['deliveries'] }}</b>
-            <span>Deliveries</span>
-        </div>
-
+    @if(auth()->user()->role === 'admin')
+    <section class="operations-stats" aria-label="Platform totals">
+        <article><span>Orders</span><strong>{{ $stats['orders'] }}</strong></article>
+        <article><span>Hubs</span><strong>{{ $stats['hubs'] }}</strong></article>
+        <article><span>Brands</span><strong>{{ $stats['brands'] }}</strong></article>
+        <article><span>Deliveries</span><strong>{{ $stats['deliveries'] }}</strong></article>
     </section>
 
-    <nav>
-
-        <button data-panel="orders">Orders</button>
-
-        <button data-panel="hubs">Hubs</button>
-
-        <button data-panel="brands">Brands & Menu</button>
-
-        <button data-panel="kitchen">Kitchen</button>
-
-        <button data-panel="deliveries">Deliveries</button>
-
-        <button data-panel="reports">Reports</button>
-
+    <nav class="operations-tabs" aria-label="Operations modules">
+        <button type="button" data-panel="orders">Orders</button>
+        <button type="button" data-panel="hubs">Hubs</button>
+        <button type="button" data-panel="kitchen">Kitchen</button>
+        <button type="button" data-panel="kitchen-staff">Kitchen Accounts</button>
+        <button type="button" data-panel="deliveries">Deliveries</button>
+        <button type="button" data-panel="reports">Reports</button>
     </nav>
+    @endif
 
-    <section id="panel">
-
-        <h2>Welcome</h2>
-
-        <p>Select a module to load its data.</p>
-
+    <section id="panel" class="operations-panel" data-active-panel="{{ $activePanel }}" aria-live="polite">
+        <div class="operations-empty"><h2>{{ auth()->user()->role === 'admin' ? 'Choose a workspace section' : 'Loading reports' }}</h2><p>{{ auth()->user()->role === 'admin' ? 'Use the navigation above to manage hubs, orders, kitchen activity, deliveries, and reports.' : 'Your report summary is loading.' }}</p></div>
     </section>
+</div>
 
-</main>
-
-<!-- UC13 -->
 @include('admin.hubs')
-
-<!-- UC16 -->
 @include('manager.reports')
-<script src="/js/hubs.js"></script>
-<script src="/js/reports.js"></script>
-<script src="/js/app.js"></script>
+@endsection
 
-</body>
-</html>
+@push('scripts')
+    <script src="{{ asset('assets/js/hubs.js') }}"></script>
+    <script src="{{ asset('assets/js/reports.js') }}"></script>
+    <script src="{{ asset('assets/js/app.js') }}?v=20261130-2"></script>
+@endpush

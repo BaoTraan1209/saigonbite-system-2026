@@ -3,7 +3,9 @@
 namespace App\Services;
 
 use App\Models\Hub;
+use App\Models\User;
 use App\Repositories\HubRepository;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\ValidationException;
 
 class HubService
@@ -14,12 +16,16 @@ class HubService
 
     //UC13
     // Lấy danh sách Hub
-    public function getAll()
+    public function getAll(bool $availableOnly = false)
     {
-        return $this->hubs->getAllWithWorkload()
+        $hubs = $this->hubs->getAllWithWorkload()
             ->map(function (Hub $hub) {
                 return $this->calculateWorkload($hub);
             });
+
+        return $availableOnly
+            ? $hubs->filter(fn (Hub $hub) => $hub->isActive() && $hub->workload_count < $hub->capacity)->values()
+            : $hubs;
     }
 
     // Xem chi tiết Hub
@@ -31,8 +37,10 @@ class HubService
     }
 
     // Tạo Hub mới
-    public function create(array $data): Hub
+    public function create(array $data, User $actor): Hub
     {
+        $brandIds = $data['brand_ids'] ?? [];
+        unset($data['brand_ids']);
         $data['status'] = 'draft';
 
         $this->validateThresholds(
@@ -40,69 +48,103 @@ class HubService
             $data['busy_threshold'] ?? 90
         );
 
-        return $this->hubs->create($data);
+        return DB::transaction(function () use ($data, $brandIds, $actor): Hub {
+            $hub = $this->hubs->create($data);
+            if ($brandIds !== []) {
+                $hub = $this->hubs->syncBrands($hub, $brandIds);
+            }
+            $this->recordHubChange($actor, 'hub.created', $hub, ['attributes' => $data, 'brand_ids' => $brandIds]);
+
+            return $hub->load('brands');
+        });
     }
 
     // Cập nhật thông tin và công suất Hub
-    public function update(Hub $hub, array $data): Hub
+    public function update(Hub $hub, array $data, User $actor): Hub
     {
-        $this->validateEditable($hub);
+        $brandIds = $data['brand_ids'] ?? null;
+        unset($data['brand_ids']);
+        return DB::transaction(function () use ($hub, $data, $brandIds, $actor): Hub {
+            $hub = $this->hubs->lockForUpdate($hub->id);
+            $this->validateEditable($hub);
+            $quiet = $data['quiet_threshold'] ?? $hub->quiet_threshold;
+            $busy = $data['busy_threshold'] ?? $hub->busy_threshold;
+            $this->validateThresholds($quiet, $busy);
 
-        $quiet = $data['quiet_threshold']
-            ?? $hub->quiet_threshold;
-
-        $busy = $data['busy_threshold']
-            ?? $hub->busy_threshold;
-
-        $this->validateThresholds($quiet, $busy);
-
-        if (isset($data['capacity'])) {
-            $currentLoad = $this->hubs->getCurrentLoad($hub);
-
-            if ($data['capacity'] < $currentLoad) {
+            if (isset($data['capacity']) && $data['capacity'] < $this->hubs->getCurrentLoad($hub)) {
                 throw ValidationException::withMessages([
                     'capacity' => 'Capacity cannot be lower than current workload.'
                 ]);
             }
-        }
 
-        return $this->hubs->update($hub, $data);
+            $before = $hub->only(array_keys($data));
+            $updated = $this->hubs->update($hub, $data);
+            if ($brandIds !== null) {
+                $updated = $this->hubs->syncBrands($updated, $brandIds);
+            }
+            $this->recordHubChange($actor, 'hub.updated', $updated, [
+                'before' => $before,
+                'after' => $data,
+                'brand_ids' => $brandIds,
+            ]);
+
+            return $updated->load('brands');
+        });
+    }
+
+    public function syncBrands(Hub $hub, array $brandIds, User $actor): Hub
+    {
+        return DB::transaction(function () use ($hub, $brandIds, $actor): Hub {
+            $hub = $this->hubs->lockForUpdate($hub->id);
+            $this->validateEditable($hub);
+            $updated = $this->hubs->syncBrands($hub, $brandIds);
+            $this->recordHubChange($actor, 'hub.brands_synced', $updated, ['brand_ids' => $brandIds]);
+
+            return $updated;
+        });
+    }
+
+    public function suspendIfDrained(int $hubId): void
+    {
+        DB::transaction(function () use ($hubId): void {
+            $hub = $this->hubs->lockForUpdate($hubId);
+            if ($hub->status === 'suspending' && ! $this->hubs->hasActiveOrders($hub)) {
+                $this->hubs->updateStatus($hub, 'suspended');
+            }
+        });
     }
 
     // Thay đổi trạng thái Hub
-    public function changeStatus(Hub $hub, string $status): Hub
+    public function changeStatus(Hub $hub, string $status, User $actor): Hub
     {
-        $this->validateEditable($hub);
+        return DB::transaction(function () use ($hub, $status, $actor): Hub {
+            $hub = $this->hubs->lockForUpdate($hub->id);
+            $this->validateEditable($hub);
 
-        if (!in_array($status, [
-            'active',
-            'suspending',
-            'suspended',
-            'archived'
-        ], true)) {
-            throw ValidationException::withMessages([
-                'status' => 'Invalid hub status.'
+            if (! in_array($status, ['active', 'suspending', 'suspended', 'archived'], true)) {
+                throw ValidationException::withMessages(['status' => 'Invalid hub status.']);
+            }
+            if ($status === 'active' && ! $this->hubs->hasActiveBrand($hub)) {
+                throw ValidationException::withMessages(['status' => 'Create an active brand before activating a hub.']);
+            }
+
+            $unfinished = $this->hubs->hasActiveOrders($hub);
+            if ($status === 'archived' && $unfinished) {
+                throw ValidationException::withMessages(['status' => 'A hub with active orders cannot be archived.']);
+            }
+            if ($status === 'suspended' && $unfinished) {
+                $status = 'suspending';
+            }
+
+            $previousStatus = $hub->status;
+            $updated = $this->hubs->updateStatus($hub, $status);
+            $this->recordHubChange($actor, 'hub.status_changed', $updated, [
+                'from' => $previousStatus,
+                'to' => $status,
             ]);
-        }
 
-        // Phải có Brand hoạt động trước khi kích hoạt Hub
-        if (
-            $status === 'active'
-            && !$this->hubs->hasActiveBrand()
-        ) {
-            throw ValidationException::withMessages([
-                'status' => 'Create an active brand before activating a hub.'
-            ]);
-        }
-
-        // Nếu vẫn còn đơn đang xử lý
-        $unfinished = $this->hubs->hasActiveOrders($hub);
-
-        if ($status === 'suspended' && $unfinished) {
-            $status = 'suspending';
-        }
-
-        return $this->hubs->updateStatus($hub, $status);
+            return $updated;
+        });
     }
 
     // Tính toán công suất Hub
@@ -127,6 +169,7 @@ class HubService
         }
 
         $hub->setAttribute('workload_count', $currentLoad);
+        $hub->setAttribute('current_load', $currentLoad);
 
         $hub->setAttribute(
             'workload_percentage',
@@ -137,7 +180,7 @@ class HubService
 
         $hub->setAttribute(
             'accepting_orders',
-            $hub->isActive() && $percentage < $busy
+            $hub->isActive() && $currentLoad < $hub->capacity
         );
 
         return $hub;
@@ -151,6 +194,19 @@ class HubService
                 'status' => 'Archived hubs cannot be changed.'
             ]);
         }
+
+    }
+
+    private function recordHubChange(User $actor, string $action, Hub $hub, array $details): void
+    {
+        DB::table('activity_logs')->insert([
+            'actor' => (string) $actor->id,
+            'action' => $action,
+            'subject_type' => Hub::class,
+            'subject_id' => $hub->id,
+            'details' => json_encode($details, JSON_THROW_ON_ERROR),
+            'created_at' => now(),
+        ]);
     }
 
     // Kiểm tra ngưỡng công suất

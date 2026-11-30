@@ -46,9 +46,9 @@
         </div>
 
         <div class="stat-card on-hold">
-            <span>On Hold</span>
-            <h2>—</h2>
-            <small>Not implemented</small>
+            <span>New Orders</span>
+            <h2 id="count-submitted">0</h2>
+            <small>Awaiting confirmation</small>
         </div>
 
     </div>
@@ -73,6 +73,11 @@
             <button class="filter-btn active"
                     data-status="all">
                 All Orders
+            </button>
+
+            <button class="filter-btn"
+                    data-status="submitted">
+                New Orders
             </button>
 
             <button class="filter-btn"

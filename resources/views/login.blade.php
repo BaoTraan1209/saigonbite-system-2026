@@ -12,6 +12,7 @@
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
     <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet">
     <link href="{{ asset('css/auth.css') }}" rel="stylesheet">
+    <link href="{{ asset('css/system-ui.css') }}?v=20261130-1" rel="stylesheet">
 </head>
 <body class="auth-body">
 
@@ -34,7 +35,7 @@
                 <span class="d-block"><span class="text-green">Saigon</span><span class="text-orange">Bite</span></span>
             </h1>
             <p class="auth-welcome__desc">
-                Sign in as an admin to manage the menu, or as a customer to place an order.
+                Sign in to continue to your SaigonBite workspace. Choose a role below to try each demo account.
             </p>
         </div>
 
@@ -114,7 +115,7 @@
         <div class="auth-card">
             <header class="auth-card__header">
                 <h2 class="auth-card__title">Sign In</h2>
-                <p class="auth-card__subtitle">Use your admin or customer account to continue.</p>
+                <p class="auth-card__subtitle">Enter your account, or select a demo role.</p>
             </header>
 
             {{-- Authentication / status alerts --}}
@@ -199,6 +200,17 @@
                         </span>
                 </button>
             </form>
+
+            <div class="auth-demo">
+                <p>Demo accounts <span>password: 123456</span></p>
+                <div class="auth-demo-roles">
+                    <button type="button" data-demo-user="admin">Admin</button>
+                    <button type="button" data-demo-user="manager">Manager</button>
+                    <button type="button" data-demo-user="kitchen">Kitchen</button>
+                    <button type="button" data-demo-user="delivery">Delivery</button>
+                    <button type="button" data-demo-user="customer">Customer</button>
+                </div>
+            </div>
         </div>
     </section>
 </main>
@@ -213,6 +225,16 @@
         var emailErr  = document.getElementById('emailError');
         var passErr   = document.getElementById('passwordError');
         var submitting = false;
+
+        document.querySelectorAll('[data-demo-user]').forEach(function (button) {
+            button.addEventListener('click', function () {
+                email.value = button.dataset.demoUser;
+                password.value = '123456';
+                setError(email, emailErr, '');
+                setError(password, passErr, '');
+                email.focus();
+            });
+        });
 
         function setError(input, box, message) {
             var wrap = input.closest('.auth-input');
