@@ -1,6 +1,6 @@
 <?php
 namespace App\Services;
-use App\Models\{Hub,MenuItem,Order,ActivityLog};
+use App\Models\{Hub,MenuItem,Order,ActivityLog,Payment};
 use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\ValidationException;
 class OrderService {
@@ -26,8 +26,15 @@ class OrderService {
                 'subtotal'=>$subtotal,'discount_amount'=>0,'total_amount'=>$subtotal,'status'=>'submitted','notes'=>$data['notes'] ?? null
             ]);
             $order->items()->createMany($lines);
+            Payment::create([
+                'order_id' => $order->id,
+                'payment_method' => $order->payment_method,
+                'payment_status' => 'pending',
+                'amount' => $order->total_amount,
+                'collected_amount' => 0,
+            ]);
             ActivityLog::create(['actor'=>'Customer','action'=>'order_submitted','subject_type'=>'Order','subject_id'=>$order->id,'details'=>['hub_id'=>$hub->id],'created_at'=>now()]);
-            return $order->load(['hub','items']);
+            return $order->load(['hub','items','payment']);
         });
     }
 }

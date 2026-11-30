@@ -6,4 +6,9 @@ class OrderItem extends Model {
     protected $casts = ['unit_price'=>'decimal:2','line_total'=>'decimal:2'];
     public function order() { return $this->belongsTo(Order::class); }
     public function menuItem() { return $this->belongsTo(MenuItem::class); }
+
+    public function getItemDetails(): string
+    {
+        return $this->item_name . ' x ' . $this->quantity;
+    }
 }
