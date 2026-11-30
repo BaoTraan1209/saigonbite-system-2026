@@ -1,0 +1,177 @@
+.hub-management {
+    color: #243040;
+}
+
+.hub-heading {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 16px;
+    margin-bottom: 24px;
+}
+
+.hub-heading h2 {
+    margin: 0 0 6px;
+}
+
+.hub-heading p {
+    margin: 0;
+    color: #687786;
+}
+
+.hub-stats {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 16px;
+    margin-bottom: 24px;
+}
+
+.hub-stat {
+    background: #f4f6f8;
+    border: 1px solid #e7ebef;
+    padding: 20px;
+    border-radius: 12px;
+}
+
+.hub-stat span {
+    display: block;
+    color: #687786;
+}
+
+.hub-stat strong {
+    display: block;
+    font-size: 28px;
+    color: #176b52;
+    margin-top: 8px;
+}
+
+.hub-toolbar {
+    display: flex;
+    gap: 12px;
+    margin-bottom: 20px;
+}
+
+.hub-toolbar input {
+    flex: 1;
+}
+
+.hub-card {
+    border: 1px solid #e7ebef;
+    border-radius: 12px;
+    padding: 20px;
+    margin-bottom: 16px;
+}
+
+.hub-card-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+}
+
+.hub-card h3 {
+    margin: 0;
+}
+
+.hub-address {
+    color: #687786;
+    margin-bottom: 20px;
+}
+
+.hub-status {
+    background: #e7ebef;
+    padding: 6px 12px;
+    border-radius: 20px;
+    font-size: 13px;
+    text-transform: capitalize;
+}
+
+.hub-status.active {
+    background: #dcfce7;
+    color: #166534;
+}
+
+.hub-capacity {
+    display: flex;
+    justify-content: space-between;
+    margin-bottom: 10px;
+}
+
+.hub-progress {
+    height: 10px;
+    background: #e7ebef;
+    border-radius: 10px;
+    overflow: hidden;
+}
+
+.hub-progress-fill {
+    height: 100%;
+    border-radius: 10px;
+}
+
+.hub-progress-fill.quiet {
+    background: #22c55e;
+}
+
+.hub-progress-fill.normal {
+    background: #eab308;
+}
+
+.hub-progress-fill.busy {
+    background: #dc2626;
+}
+
+.hub-workload {
+    margin-top: 10px;
+    text-transform: capitalize;
+}
+
+.hub-actions {
+    display: flex;
+    justify-content: flex-end;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-top: 20px;
+}
+
+.hub-actions .danger {
+    background: #dc2626;
+}
+
+.hub-management dialog {
+    width: min(480px, 92vw);
+    max-height: 90vh;
+    border: none;
+    border-radius: 14px;
+    padding: 24px;
+}
+
+.hub-management dialog::backdrop {
+    background: #00000066;
+}
+
+#hub-form label {
+    display: block;
+    margin-top: 12px;
+    font-weight: 600;
+}
+
+#hub-form input {
+    width: 100%;
+    margin: 6px 0;
+}
+
+#hub-message {
+    color: #b91c1c;
+    margin-bottom: 12px;
+}
+
+@media (max-width: 700px) {
+    .hub-stats {
+        grid-template-columns: 1fr;
+    }
+
+    .hub-heading,
+    .hub-toolbar {
+        flex-wrap: wrap;
+    }
+}

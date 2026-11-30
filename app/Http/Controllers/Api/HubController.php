@@ -1,24 +1,68 @@
 <?php
+
 namespace App\Http\Controllers\Api;
+
 use App\Http\Controllers\Controller;
 use App\Models\Hub;
-use App\Repositories\HubRepository;
 use App\Services\HubService;
-use Illuminate\Http\Request;
-class HubController extends Controller {
-    public function __construct(private HubRepository $repo, private HubService $service) {}
-    public function index() { return response()->json($this->repo->all()); }
-    public function show(Hub $hub) { return response()->json($hub->load('orders')); }
-    public function store(Request $request) {
-        $data=$request->validate(['name'=>'required|string|max:150','address'=>'required|string','phone'=>'nullable|string|max:30','capacity'=>'required|integer|min:1']);
-        return response()->json($this->service->create($data),201);
+use App\Http\Requests\ManagementRequest;
+
+class HubController extends Controller
+{
+    public function __construct(
+        private HubService $service
+    ) {}
+
+    //UC13
+    //Danh sách Hub
+    public function index()
+    {
+        return response()->json(
+            $this->service->getAll()
+        );
     }
-    public function update(Request $request, Hub $hub) {
-        $data=$request->validate(['name'=>'sometimes|string|max:150','address'=>'sometimes|string','phone'=>'nullable|string|max:30','capacity'=>'sometimes|integer|min:1']);
-        return response()->json($this->repo->update($hub,$data));
+
+    //Xem chi tiết Hub
+    public function show(Hub $hub)
+    {
+        return response()->json(
+            $this->service->getDetail($hub)
+        );
     }
-    public function changeStatus(Request $request, Hub $hub) {
-        $data=$request->validate(['status'=>'required|string']);
-        return response()->json($this->service->changeStatus($hub,$data['status']));
+
+    //Tạo Hub mới
+    public function store(ManagementRequest $request)
+    {
+        return response()->json(
+            $this->service->create(
+                $request->validated()
+            ),
+            201
+        );
+    }
+
+    //Cập nhật Hub và công suất
+    public function update(
+        ManagementRequest $request,
+        Hub $hub
+    ) {
+        return response()->json(
+            $this->service->update(
+                $hub,
+                $request->validated()
+            )
+        );
+    }
+
+    public function changeStatus(
+        ManagementRequest $request,
+        Hub $hub
+    ) {
+        return response()->json(
+            $this->service->changeStatus(
+                $hub,
+                $request->validated()['status']
+            )
+        );
     }
 }
