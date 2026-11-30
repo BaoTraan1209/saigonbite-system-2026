@@ -12,7 +12,17 @@ class KitchenController extends Controller {
         $allowed=['submitted'=>['accepted','rejected'],'accepted'=>['preparing'],'preparing'=>['ready']];
         if (!in_array($status,$allowed[$order->status] ?? [],true)) throw ValidationException::withMessages(['status'=>'Invalid order status transition.']);
         DB::transaction(function () use ($order,$status) {
-            $order->update(['status'=>$status]);
+                        
+            if ($status === 'preparing') {
+                $order->startPreparation();
+            } elseif ($status === 'ready') {
+                $order->markReady();
+            } else {
+                $order->status = $status;
+            }
+
+            $order->save();
+
             if ($status==='ready') $order->delivery()->firstOrCreate([],['status'=>'waiting']);
         });
         return response()->json($order->refresh()->load('delivery'));
