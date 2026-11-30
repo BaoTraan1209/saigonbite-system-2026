@@ -1,60 +1,130 @@
-# SaigonBite – Laravel + MySQL + JavaScript
+# SaigonBite
 
-Starter implementation for the six selected use cases:
-- UC3 Place an Order
-- UC8 Prepare an Order and Mark It Ready
-- UC10 Deliver an Order
-- UC13 Manage Hubs and Kitchen Capacity
-- UC14 Manage Brands and Menu Items
-- UC16 Produce Management Reports
+![PHP](https://img.shields.io/badge/PHP-8.2%2B-777BB4?logo=php&logoColor=white)
+![Laravel](https://img.shields.io/badge/Laravel-Framework-FF2D20?logo=laravel&logoColor=white)
+![MySQL](https://img.shields.io/badge/MySQL-8%2B-4479A1?logo=mysql&logoColor=white)
 
-## Requirements
-- PHP 8.2+
-- Composer 2
-- MySQL 8+
-- PHP extensions required by Laravel (PDO, pdo_mysql, mbstring, openssl, tokenizer, xml, ctype, json, bcmath, fileinfo)
+A food ordering and delivery management web app built with **Laravel**, **Blade/JavaScript**, and **MySQL**. It covers the full operational chain: customers order, kitchens prepare, couriers deliver, and managers review reports.
 
-## Setup
-1. Extract this project.
-2. Run `composer install`.
-3. Copy `.env.example` to `.env`.
-4. Create a MySQL database named `saigonbite`.
-5. Configure DB_HOST, DB_PORT, DB_DATABASE, DB_USERNAME and DB_PASSWORD in `.env`.
-6. Run `php artisan key:generate`.
-7. Run `php artisan migrate --seed`. This loads the public TP.HCM branch/menu snapshot documented in [database/REAL_DATA_SOURCES.md](database/REAL_DATA_SOURCES.md). Re-running the seeder updates the same records instead of adding duplicates.
-8. Run `php artisan serve`.
-9. Open http://127.0.0.1:8000 and sign in.
+## Features
 
-## Login accounts
-The default local accounts use password `123456`: `admin`, `customer`, `manager`, `kitchen`, and `delivery`. Admin manages hubs and the catalog; customers place orders; kitchen staff process UC8; delivery staff complete UC10; managers and admins view UC16 reports. Passwords are stored as hashes. To create or reset these accounts without re-seeding restaurant data, run `php artisan db:seed --class=DefaultAccountsSeeder`.
+| Use case | Description |
+|---|---|
+| **UC3** Place an order | Select a hub and menu items, enter delivery details, review the total, and confirm |
+| **UC8** Prepare an order | Kitchen staff process incoming orders and mark them ready |
+| **UC10** Deliver an order | Couriers collect ready orders, deliver them, and update the result |
+| **UC13** Manage hubs | Admins manage hubs and kitchen capacity |
+| **UC14** Manage brands & menus | Admins manage brands and menu items |
+| **UC16** Management reports | Managers review sales, hub workload, and delivery performance |
 
-## API endpoints
-- GET/POST `/api/hubs`; GET/PUT `/api/hubs/{hub}`; PATCH `/api/hubs/{hub}/status`; PUT `/api/hubs/{hub}/brands`
-- GET/POST `/api/brands`; GET/PUT/DELETE `/api/brands/{brand}`
-- GET `/api/brands/{brand}/items`; GET `/api/menu-items`; POST `/api/menu-items`; PUT/DELETE `/api/menu-items/{menuItem}`
-- GET/POST `/api/customers/me/addresses`
-- POST `/api/orders/preview`; POST `/api/orders`; GET `/api/orders/{order}`
-- GET `/api/kitchen/orders`; PATCH `/api/kitchen/orders/{order}/status`
-- GET `/api/deliveries`; PATCH `/api/deliveries/{delivery}/status`
-- GET `/api/reports/summary?from=YYYY-MM-DD&to=YYYY-MM-DD` (date filters are optional)
+**Highlights:** role-based access (Admin, Customer, Manager, Kitchen, Delivery) · orders routed to each Kitchen's assigned Hub · server-side price calculation · duplicate-order protection via `idempotency_key` · automatic delivery record when an order is ready.
 
-Orders accept COD only and require a UUID `idempotency_key`, a Hub, Brand, delivery details or an owned `address_id`, and at least one distinct menu item. The server reads prices from the database and returns authoritative totals from `POST /api/orders/preview`; posted prices and totals are ignored. A repeated key for the same customer returns the original order. Payment starts as `unpaid`; it changes to `paid` only when a COD delivery is marked delivered with `cash_collected` equal to the order total. Hub brand assignments can be created with `brand_ids` when creating a Hub or replaced through `PUT /api/hubs/{hub}/brands`.
+## Tech Stack
 
-## Architecture
-- Models: Eloquent entities and relationships.
-- Repositories: data access queries.
-- Services: business rules and transaction handling.
-- Controllers: HTTP request validation and responses.
-- Blade + JavaScript: simple dashboard frontend.
+- **Backend:** PHP 8.2+, Laravel (Controller → Service → Repository → Model)
+- **Frontend:** Blade, static CSS/JS in `public/` (no Node.js or npm needed)
+- **Database:** MySQL 8+ (tests run on in-memory SQLite)
+- **Auth:** Laravel session/cookie
 
-## Important scope notes
-- UC3 stores the selected payment method; this starter does not implement a payment gateway.
-- Menu item catalog activation (`menu_items.is_active`) is separate from Availability (`menu_items.is_available`). Admin can set Available/Unavailable in UC14; the chosen status is synchronized to all current Hub assignments in `hub_menu_items`, and new Hub assignments inherit it.
-- The approved proposal leaves distance limits and distance-based delivery fee rules unresolved (Assumption A-02 pending). The current local fee of 15,000 VND and surcharge of 0 VND remain configurable through `SAIGONBITE_DELIVERY_FEE` and `SAIGONBITE_SURCHARGE`; they are not a confirmed production pricing policy. No geocoder or maximum distance rule is configured.
-- Voucher management is external to UC3/UC14 (Assumption A-13). Voucher codes are never silently accepted: requests containing a voucher return a validation error until an external read-only voucher provider is integrated. The app has no voucher CRUD/table.
-- The restaurant names, branches, and menu prices are a public-data snapshot and can change. The app stores orders locally; it does not send them to restaurant POS systems or synchronize live stock, branch availability, or capacity. Confirm current prices and obtain restaurant integration approval before accepting real customer orders.
-- Hub capacity is an internal SaigonBite queue setting, initially 20 per branch, not a capacity figure published by the restaurant.
-- Login and role checks cover admin, customer, manager, kitchen, and delivery workspaces. Customer orders flow through kitchen preparation and delivery, with Hub workload and reports updated from the same order data.
-- Default credentials are for local development and should be changed before deployment.
-- Confirm all status transitions and report definitions against the final approved use case descriptions.
-- This is a learning-project scaffold, not production-ready software.
+## Getting Started
+
+**Prerequisites:** PHP 8.2+ (extensions: `pdo_mysql`, `mbstring`, `openssl`, `tokenizer`, `xml`, `ctype`, `json`, `bcmath`, `fileinfo`), Composer 2, MySQL 8+, Git.
+
+**1. Clone and install**
+
+```bash
+git clone https://github.com/BaoTraan1209/saigonbite-system-2026.git
+cd saigonbite-system-2026
+composer install
+cp .env.example .env          # Windows PowerShell: Copy-Item .env.example .env
+```
+
+**2. Create the database**
+
+```sql
+CREATE DATABASE saigonbite CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
+```
+
+**3. Configure `.env`**
+
+```dotenv
+APP_URL=http://127.0.0.1:8000
+DB_CONNECTION=mysql
+DB_HOST=127.0.0.1
+DB_PORT=3306
+DB_DATABASE=saigonbite
+DB_USERNAME=root
+DB_PASSWORD=your_password
+```
+
+**4. Initialize and run**
+
+```bash
+php artisan key:generate
+php artisan migrate --seed
+php artisan serve
+```
+
+Open <http://127.0.0.1:8000>. The frontend and API run in a single process.
+
+> Never run `php artisan migrate:fresh` on a database that contains data.
+
+## Demo Accounts
+
+All seeded accounts use the password `123456`.
+
+| Role | Username | Access |
+|---|---|---|
+| Admin | `admin` | Hubs, brands, menus, orders, kitchen accounts, reports |
+| Customer | `customer` | Browse and place orders |
+| Manager | `manager` | Reports |
+| Kitchen | `kitchen` | Orders of the assigned hub |
+| Delivery | `delivery` | Delivery jobs |
+
+To reset only the default accounts: `php artisan db:seed --class=DefaultAccountsSeeder`
+
+## Demo Walkthrough
+
+1. **Admin:** assign the Kitchen account to a hub under **Kitchen Accounts**.
+2. **Customer:** choose a hub and items, enter an address, confirm the order.
+3. **Kitchen:** accept the order, prepare it, mark it ready.
+4. **Delivery:** accept the delivery, update pickup and delivery status.
+5. **Admin / Manager:** review the reports.
+
+If the Kitchen queue is empty, check that the account is assigned to the correct hub.
+
+## Testing
+
+```bash
+composer test
+```
+
+Tests use in-memory SQLite, so no separate MySQL instance is needed.
+
+## API
+
+Served under `/api` with session/cookie authentication (log in first and keep the cookie when using Postman).
+
+| Area | Main endpoints |
+|---|---|
+| Hubs | `/api/hubs`, `/api/hubs/{hub}/status`, `/api/hubs/{hub}/brands` |
+| Brands & menus | `/api/brands`, `/api/menu-items` |
+| Orders | `POST /api/orders/preview`, `POST /api/orders`, `GET /api/orders/{order}` |
+| Kitchen | `/api/kitchen/orders`, `/api/kitchen/staff` |
+| Deliveries | `/api/deliveries`, `/api/deliveries/{delivery}/status` |
+| Reports | `GET /api/reports/summary?from=YYYY-MM-DD&to=YYYY-MM-DD` |
+
+Orders support **COD** only. Each order request needs an `idempotency_key` (UUID), a hub, a brand, and at least one valid item; resending the same key returns the existing order.
+
+## Configuration
+
+| Variable | Default | Description |
+|---|---|---|
+| `SAIGONBITE_DELIVERY_FEE` | `15000` | Delivery fee (VND) |
+| `SAIGONBITE_SURCHARGE` | `0` | Surcharge (VND) |
+
+## Production Notes
+
+Before any real deployment: set `APP_ENV=production` and `APP_DEBUG=false`, replace all default passwords, use a least-privilege database account, enable HTTPS and backups, and never commit `.env`.
+
+**Limitations:** no POS/stock synchronization, no online payment gateway, and no voucher provider integration. Seeded data is for demo purposes only.
