@@ -6,6 +6,7 @@ use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\Relations\HasOne;
+use Illuminate\Database\Eloquent\Builder;
 
 class Order extends Model
 {
@@ -38,6 +39,9 @@ class Order extends Model
         'discount_amount' => 'decimal:2',
         'total_amount' => 'decimal:2'
     ];
+
+    public function scopeCompleted(Builder $query): Builder { return $query->where('status', 'completed'); }
+    public function scopeDateRange(Builder $query, string $from, string $to): Builder { return $query->whereDate('created_at', '>=', $from)->whereDate('created_at', '<=', $to); }
 
     public function hub(): BelongsTo
     {

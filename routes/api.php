@@ -10,7 +10,7 @@ use App\Http\Controllers\Api\ReportController;
 use Illuminate\Support\Facades\Route;
 
 Route::middleware(['web', 'auth'])->group(function () {
-    Route::middleware('role:admin,customer')->group(function () {
+    Route::middleware('role:admin,customer,manager')->group(function () {
         Route::get('/hubs', [HubController::class, 'index']);
         Route::get('/hubs/{hub}', [HubController::class, 'show']);
         Route::get('/brands', [CatalogController::class, 'index']);
@@ -24,7 +24,6 @@ Route::middleware(['web', 'auth'])->group(function () {
         Route::post('/hubs', [HubController::class, 'store']);
         Route::put('/hubs/{hub}', [HubController::class, 'update']);
         Route::patch('/hubs/{hub}/status', [HubController::class, 'changeStatus']);
-        Route::put('/hubs/{hub}/brands', [HubController::class, 'syncBrands']);
         Route::post('/brands', [CatalogController::class, 'store']);
         Route::put('/brands/{brand}', [CatalogController::class, 'update']);
         Route::delete('/brands/{brand}', [CatalogController::class, 'destroy']);
@@ -36,7 +35,6 @@ Route::middleware(['web', 'auth'])->group(function () {
         Route::patch('/kitchen/orders/{order}/status', [KitchenController::class, 'updateStatus']);
         Route::get('/deliveries', [DeliveryController::class, 'index']);
         Route::patch('/deliveries/{delivery}/status', [DeliveryController::class, 'updateStatus']);
-        Route::get('/reports/summary', [ReportController::class, 'summary']);
     });
 
     Route::middleware('role:customer')->group(function () {
@@ -44,5 +42,9 @@ Route::middleware(['web', 'auth'])->group(function () {
         Route::post('/customers/me/addresses', [CustomerAddressController::class, 'store']);
         Route::post('/orders/preview', [OrderController::class, 'preview']);
         Route::post('/orders', [OrderController::class, 'store']);
+    });
+
+    Route::middleware('role:admin,manager')->group(function () {
+        Route::get('/reports/summary', [ReportController::class, 'summary']);
     });
 });

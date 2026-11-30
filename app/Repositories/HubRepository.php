@@ -3,33 +3,15 @@
 namespace App\Repositories;
 
 use App\Models\Hub;
-use App\Models\MenuItem;
-use App\Repositories\Contracts\HubRepositoryInterface;
-use Illuminate\Support\Facades\DB;
+use App\Models\Brand;
 
-class HubRepository implements HubRepositoryInterface
+class HubRepository
 {
-    public function all(bool $availableOnly = false)
+    public function all()
     {
-        return Hub::with('brands')->withCount([
-            'orders as current_load' => fn ($query) => $query->whereIn(
-                'status',
-                ['submitted', 'accepted', 'preparing', 'ready', 'delivering']
-            ),
-        ])
-            ->when($availableOnly, fn ($query) => $query
-                ->where('status', 'active')
-                ->whereRaw('(SELECT COUNT(*) FROM orders WHERE orders.hub_id = hubs.id AND orders.status IN (?, ?, ?, ?, ?)) < hubs.capacity', [
-                    'submitted', 'accepted', 'preparing', 'ready', 'delivering',
-                ]))
+        return Hub::withCount('orders')
             ->latest()
-            ->get()
-            ->each(function (Hub $hub) {
-                $hub->setAttribute(
-                    'load_percent',
-                    $hub->capacity > 0 ? (int) floor($hub->current_load * 100 / $hub->capacity) : 0
-                );
-            });
+            ->get();
     }
 
     public function create(array $data): Hub
@@ -44,30 +26,78 @@ class HubRepository implements HubRepositoryInterface
         return $hub->refresh();
     }
 
-    public function lockForOrder(int $hubId): Hub
+    //UC13
+    // Lấy danh sách Hub kèm công suất
+    public function getAllWithWorkload()
     {
-        return Hub::whereKey($hubId)->lockForUpdate()->firstOrFail();
+        return Hub::withCount([
+            'orders',
+            'brands',
+            'activeOrders as workload_count'
+        ])->latest()->get();
     }
 
-    public function currentLoadForOrder(int $hubId): int
+    // Lấy thông tin chi tiết Hub
+    public function getDetail(Hub $hub): Hub
     {
-        // A locking read sees the latest committed rows after waiting for the Hub lock.
-        return DB::table('orders')
-            ->where('hub_id', $hubId)
-            ->whereIn('status', ['submitted', 'accepted', 'preparing', 'ready', 'delivering'])
-            ->lockForUpdate()
-            ->get(['id'])
-            ->count();
+        return $hub->load('brands')
+            ->loadCount([
+                'orders',
+                'brands',
+                'activeOrders as workload_count'
+            ]);
     }
 
-    public function initializeMenuAvailability(Hub $hub, array $brandIds): void
+    // Tìm Hub theo ID
+    public function findById(int $id): Hub
     {
-        $items = MenuItem::whereIn('brand_id', $brandIds)->get(['id', 'is_available']);
-        $pivot = $items->mapWithKeys(fn (MenuItem $item) => [
-            $item->id => ['is_available' => (bool) $item->is_available],
-        ])->all();
-        if ($pivot !== []) {
-            $hub->menuItems()->syncWithoutDetaching($pivot);
-        }
+        return Hub::findOrFail($id);
+    }
+
+    // Lấy số đơn hàng đang chiếm công suất
+    public function getCurrentLoad(Hub $hub): int
+    {
+        return $hub->activeOrders()->count();
+    }
+
+    // Lấy danh sách Hub đang hoạt động
+    public function getActiveHubs()
+    {
+        return Hub::active()
+            ->withCount([
+                'activeOrders as workload_count'
+            ])
+            ->get();
+    }
+
+    // Kiểm tra hệ thống có Brand đang hoạt động
+    public function hasActiveBrand(): bool
+    {
+        return Brand::active()->exists();
+    }
+
+    // Kiểm tra Hub có đơn hàng đang xử lý
+    public function hasActiveOrders(Hub $hub): bool
+    {
+        return $hub->activeOrders()->exists();
+    }
+
+    // Cập nhật trạng thái Hub
+    public function updateStatus(
+        Hub $hub,
+        string $status
+    ): Hub {
+        return $this->update($hub, [
+            'status' => $status
+        ]);
+    }
+
+    //  UC16
+    // Lấy dữ liệu báo cáo công suất Hub
+    public function getHubWorkload()
+    {
+        return Hub::withCount([
+            'activeOrders as workload_count'
+        ])->orderBy('name')->get();
     }
 }
